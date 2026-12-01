@@ -45,7 +45,12 @@
     <div class="progress-track"><div id="progressBar"></div></div>
     <form id="feedbackForm">
       <section class="form-step active" data-step="1">
-        <div class="section-intro"><span class="section-number">01</span><div><h3>আপনার অভিজ্ঞতা</h3><p>কেন্দ্রে আপনার অভিজ্ঞতার ভিত্তিতে প্রশ্নগুলোর উত্তর দিন।</p></div></div>
+       <fieldset class="question period-question">
+  <legend>এন্ট্রির মাস ও সাল নির্বাচন করুন
+    <small>যে মাস ও বছরের জন্য এই মতামত দিচ্ছেন</small>
+  </legend>
+  <input type="month" id="feedbackMonth" name="feedback_month" required>
+</fieldset><div class="section-intro"><span class="section-number">01</span><div><h3>আপনার অভিজ্ঞতা</h3><p>কেন্দ্রে আপনার অভিজ্ঞতার ভিত্তিতে প্রশ্নগুলোর উত্তর দিন।</p></div></div>
         <fieldset class="question">
           <legend><b>1.</b> এই কেন্দ্রের সামগ্রিক চিকিৎসা ও সেবা সম্পর্কে আপনার অনুভূতি কেমন? <small>একটি উত্তর নির্বাচন করুন</small></legend>
           <div class="rating-five" id="overallOptions"></div>
