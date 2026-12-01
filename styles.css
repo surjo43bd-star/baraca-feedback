@@ -59,3 +59,15 @@ h3 {
     font-size: 19px !important;
   }
 }
+/* Question instructions and helper text */
+small,
+.hint,
+.help-text,
+.description,
+.form-text,
+.question-description {
+  color: #000000 !important;
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  line-height: 1.6 !important;
+}
