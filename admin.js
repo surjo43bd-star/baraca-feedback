@@ -177,7 +177,7 @@ applyPeriodFilter();
 function renderRows() {
  const term = $("searchInput").value.trim().toLowerCase();
 
- const rows = allRows.filter(r =>
+ const rows = filteredRows.filter(r =>
   JSON.stringify(r).toLowerCase().includes(term)
  );
 
