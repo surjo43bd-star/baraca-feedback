@@ -169,9 +169,9 @@ async function loadRows() {
   return;
  }
 
- allRows = data || [];
- renderRows();
- renderAnalytics();
+allRows = data || [];
+updatePeriodFilters();
+applyPeriodFilter();
 }
 
 function renderRows() {
