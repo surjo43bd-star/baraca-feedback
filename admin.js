@@ -5,6 +5,38 @@ const client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey
 const $ = id => document.getElementById(id);
 let allRows = [];
 let filteredRows = [];
+function updatePeriodFilters() {
+  const years = [...new Set(
+    allRows.map(r => {
+      const date = String(r.feedback_month || r.created_at || "");
+      return date.slice(0, 4);
+    }).filter(Boolean)
+  )].sort().reverse();
+
+  $("yearFilter").innerHTML =
+    '<option value="">সকল বছর</option>' +
+    years.map(year =>
+      `<option value="${year}">${bn(year)}</option>`
+    ).join("");
+}
+
+function applyPeriodFilter() {
+  const year = $("yearFilter").value;
+  const month = $("monthFilter").value;
+
+  filteredRows = allRows.filter(r => {
+    const date = String(r.feedback_month || r.created_at || "");
+
+    return (!year || date.slice(0, 4) === year) &&
+           (!month || date.slice(5, 7) === month);
+  });
+
+  renderRows();
+  renderAnalytics();
+}
+
+$("yearFilter").addEventListener("change", applyPeriodFilter);
+$("monthFilter").addEventListener("change", applyPeriodFilter);
 
 const serviceTranslations = {
  "Admission Procedure":"ভর্তি প্রক্রিয়া",
