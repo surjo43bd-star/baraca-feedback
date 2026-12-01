@@ -3,40 +3,9 @@ const cfg = window.BARACA_CONFIG || {};
 const client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
 
 const $ = id => document.getElementById(id);
+
 let allRows = [];
 let filteredRows = [];
-function updatePeriodFilters() {
-  const years = [...new Set(
-    allRows.map(r => {
-      const date = String(r.feedback_month || r.created_at || "");
-      return date.slice(0, 4);
-    }).filter(Boolean)
-  )].sort().reverse();
-
-  $("yearFilter").innerHTML =
-    '<option value="">সকল বছর</option>' +
-    years.map(year =>
-      `<option value="${year}">${bn(year)}</option>`
-    ).join("");
-}
-
-function applyPeriodFilter() {
-  const year = $("yearFilter").value;
-  const month = $("monthFilter").value;
-
-  filteredRows = allRows.filter(r => {
-    const date = String(r.feedback_month || r.created_at || "");
-
-    return (!year || date.slice(0, 4) === year) &&
-           (!month || date.slice(5, 7) === month);
-  });
-
-  renderRows();
-  renderAnalytics();
-}
-
-$("yearFilter").addEventListener("change", applyPeriodFilter);
-$("monthFilter").addEventListener("change", applyPeriodFilter);
 
 const serviceTranslations = {
  "Admission Procedure":"ভর্তি প্রক্রিয়া",
@@ -154,6 +123,47 @@ $("logoutBtn").addEventListener("click",async() => {
  location.reload();
 });
 
+// বছর ও মাসের ফিল্টার
+function updatePeriodFilters() {
+ const years = [...new Set(
+  allRows.map(r => {
+   const date = String(r.feedback_month || r.created_at || "");
+   return date.slice(0,4);
+  }).filter(Boolean)
+ )].sort().reverse();
+
+ const selectedYear = $("yearFilter").value;
+
+ $("yearFilter").innerHTML =
+  '<option value="">সকল বছর</option>' +
+  years.map(year =>
+   `<option value="${year}">${bn(year)}</option>`
+  ).join("");
+
+ if (years.includes(selectedYear)) {
+  $("yearFilter").value = selectedYear;
+ }
+}
+
+function applyPeriodFilter() {
+ const year = $("yearFilter").value;
+ const month = $("monthFilter").value;
+
+ filteredRows = allRows.filter(r => {
+  const date = String(r.feedback_month || r.created_at || "");
+
+  return (!year || date.slice(0,4) === year) &&
+         (!month || date.slice(5,7) === month);
+ });
+
+ renderRows();
+ renderAnalytics();
+}
+
+$("yearFilter").addEventListener("change",applyPeriodFilter);
+$("monthFilter").addEventListener("change",applyPeriodFilter);
+
+// ডেটা লোড
 async function loadRows() {
  $("feedbackRows").innerHTML =
   '<tr><td colspan="5" class="empty-cell">মতামত লোড হচ্ছে…</td></tr>';
@@ -169,11 +179,12 @@ async function loadRows() {
   return;
  }
 
-allRows = data || [];
-updatePeriodFilters();
-applyPeriodFilter();
+ allRows = data || [];
+ updatePeriodFilters();
+ applyPeriodFilter();
 }
 
+// টেবিল ও সারসংক্ষেপ
 function renderRows() {
  const term = $("searchInput").value.trim().toLowerCase();
 
@@ -182,26 +193,26 @@ function renderRows() {
  );
 
  $("resultCount").textContent = bn(rows.length) + "টি মতামত";
- $("totalCount").textContent = bn(allRows.length);
+ $("totalCount").textContent = bn(filteredRows.length);
 
  $("verySatisfied").textContent = bn(
-  allRows.filter(r => Number(r.overall_rating) === 5).length
+  filteredRows.filter(r => Number(r.overall_rating) === 5).length
  );
 
- $("recommendYes").textContent = allRows.length
+ $("recommendYes").textContent = filteredRows.length
   ? bn(Math.round(
-    allRows.filter(r => r.recommendation === "Yes").length /
-    allRows.length * 100
+    filteredRows.filter(r => r.recommendation === "Yes").length /
+    filteredRows.length * 100
    )) + "%"
   : "০%";
 
- $("latestDate").textContent = allRows.length
-  ? new Date(allRows[0].created_at).toLocaleDateString("bn-BD",{
+ $("latestDate").textContent = filteredRows.length
+  ? new Date(filteredRows[0].created_at).toLocaleDateString("bn-BD",{
     month:"short",day:"numeric"
    })
   : "—";
 
- $("tableSub").textContent = bn(allRows.length) + "টি পরিচয়বিহীন মতামত";
+ $("tableSub").textContent = bn(filteredRows.length) + "টি পরিচয়বিহীন মতামত";
 
  $("feedbackRows").innerHTML = rows.length
   ? rows.map(r => `
@@ -230,22 +241,25 @@ function renderRows() {
 $("searchInput").addEventListener("input",renderRows);
 $("refreshBtn").addEventListener("click",loadRows);
 
+// বিশ্লেষণ
 function renderAnalytics() {
- const total = allRows.length;
+ const total = filteredRows.length;
 
- const put = (id, html) => {
+ const put = (id,html) => {
   $(id).innerHTML = html || "<p>এখনো কোনো তথ্য নেই।</p>";
  };
 
  if (!total) {
-  ["ratingAnalysis","recommendAnalysis","serviceAnalysis",
-   "positiveAnalysis","improvementAnalysis","commentAnalysis"]
-   .forEach(id => put(id,"<p>এখনো কোনো মতামত জমা হয়নি।</p>"));
+  [
+   "ratingAnalysis","recommendAnalysis","serviceAnalysis",
+   "positiveAnalysis","improvementAnalysis","commentAnalysis"
+  ].forEach(id => put(id,"<p>এই সময়সীমায় কোনো মতামত জমা হয়নি।</p>"));
   return;
  }
 
  const ratingCounts = {};
- allRows.forEach(r => {
+
+ filteredRows.forEach(r => {
   const label = overallLabels[Number(r.overall_rating)] || "অন্যান্য";
   ratingCounts[label] = (ratingCounts[label] || 0) + 1;
  });
@@ -255,7 +269,8 @@ function renderAnalytics() {
  ).join(""));
 
  const recommendCounts = {};
- allRows.forEach(r => {
+
+ filteredRows.forEach(r => {
   const label = yesNoMaybe[r.recommendation] || "উত্তর নেই";
   recommendCounts[label] = (recommendCounts[label] || 0) + 1;
  });
@@ -267,7 +282,7 @@ function renderAnalytics() {
  const serviceTotals = {};
  const serviceCounts = {};
 
- allRows.forEach(r => {
+ filteredRows.forEach(r => {
   Object.entries(r.service_ratings || {}).forEach(([key,value]) => {
    const n = Number(value);
    if (!Number.isNaN(n) && n > 0) {
@@ -283,7 +298,8 @@ function renderAnalytics() {
  }).join(""));
 
  const changes = {};
- allRows.forEach(r => {
+
+ filteredRows.forEach(r => {
   (r.positive_changes || []).forEach(item => {
    changes[item] = (changes[item] || 0) + 1;
   });
@@ -295,8 +311,9 @@ function renderAnalytics() {
    `<div class="analysis-item">${esc(changeTranslations[k] || k)}: <b>${bn(v)}</b> (${bn(Math.round(v/total*100))}%)</div>`
   ).join(""));
 
- const renderTextAnalysis = (values) => {
+ const renderTextAnalysis = values => {
   const counts = {};
+
   values.forEach(value => {
    const text = String(value || "").trim();
    if (text) counts[text] = (counts[text] || 0) + 1;
@@ -311,15 +328,18 @@ function renderAnalytics() {
    : "";
  };
 
- const improvements = allRows.map(r => r.improvement);
- put("improvementAnalysis",renderTextAnalysis(improvements) ||
-  "<p>কোনো উন্নতির পরামর্শ দেওয়া হয়নি।</p>");
+ put("improvementAnalysis",
+  renderTextAnalysis(filteredRows.map(r => r.improvement)) ||
+  "<p>কোনো উন্নতির পরামর্শ দেওয়া হয়নি।</p>"
+ );
 
- const comments = allRows.map(r => r.additional_comments);
- put("commentAnalysis",renderTextAnalysis(comments) ||
-  "<p>কোনো অতিরিক্ত মন্তব্য নেই।</p>");
+ put("commentAnalysis",
+  renderTextAnalysis(filteredRows.map(r => r.additional_comments)) ||
+  "<p>কোনো অতিরিক্ত মন্তব্য নেই।</p>"
+ );
 }
 
+// বিস্তারিত দেখা
 function openDetail(id) {
  const r = allRows.find(x => String(x.id) === String(id));
  if (!r) return;
@@ -331,6 +351,10 @@ function openDetail(id) {
 
  let html = block("সামগ্রিক অভিজ্ঞতা",
   `<p><strong>${esc(overallLabels[Number(r.overall_rating)] || "—")}</strong></p>`
+ );
+
+ html += block("এন্ট্রির মাস ও সাল",
+  `<p>${esc(r.feedback_month || "—")}</p>`
  );
 
  html += block("সবচেয়ে উপকারী বিষয়সমূহ",
@@ -375,6 +399,7 @@ $("modalBackdrop").addEventListener("click",() =>
  $("detailModal").classList.add("hidden")
 );
 
+// একটি মতামত মুছে ফেলা
 async function deleteOne(id) {
  if (!confirm("এই মতামতটি স্থায়ীভাবে মুছে ফেলতে চান?")) return;
 
@@ -392,6 +417,7 @@ async function deleteOne(id) {
  await loadRows();
 }
 
+// সব মতামত মুছে ফেলা
 $("deleteAllBtn").addEventListener("click",async() => {
  if (!allRows.length) {
   alert("মুছে ফেলার মতো কোনো মতামত নেই।");
@@ -425,8 +451,9 @@ $("deleteAllBtn").addEventListener("click",async() => {
  await loadRows();
 });
 
+// Excel Export
 $("exportBtn").addEventListener("click",() => {
- if (!allRows.length) {
+ if (!filteredRows.length) {
   alert("Export করার মতো কোনো তথ্য নেই।");
   return;
  }
@@ -436,8 +463,9 @@ $("exportBtn").addEventListener("click",() => {
   return;
  }
 
- const data = allRows.map(r => {
+ const data = filteredRows.map(r => {
   const row = {
+   "এন্ট্রির মাস ও সাল":r.feedback_month || "",
    "জমার সময়":dateFmt(r.created_at),
    "সামগ্রিক মূল্যায়ন":overallLabels[Number(r.overall_rating)] || "",
    "উপকারী বিষয়সমূহ":(r.helpful_aspects || []).join(" | "),
