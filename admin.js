@@ -4,6 +4,7 @@ const client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey
 
 const $ = id => document.getElementById(id);
 let allRows = [];
+let filteredRows = [];
 
 const serviceTranslations = {
  "Admission Procedure":"ভর্তি প্রক্রিয়া",
