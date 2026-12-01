@@ -39,3 +39,24 @@ button {
     font-size: 17px;
   }
 }
+
+/* Bold, larger feedback questions */
+label,
+.question,
+.form-group > label,
+fieldset legend,
+h2,
+h3 {
+  color: #000000 !important;
+  font-size: 21px !important;
+  font-weight: 800 !important;
+  line-height: 1.6 !important;
+}
+
+@media (max-width: 600px) {
+  label,
+  .question,
+  fieldset legend {
+    font-size: 19px !important;
+  }
+}
