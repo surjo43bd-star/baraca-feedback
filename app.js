@@ -119,8 +119,16 @@ $("feedbackForm").addEventListener("submit", async e => {
     return;
   }
 
-  const data = new FormData(f);
-  const payload = {
+ const data = new FormData(f);
+const selectedMonth = String(data.get("feedback_month") || "");
+
+if (!/^\d{4}-\d{2}$/.test(selectedMonth)) {
+  $("formError").textContent = "সঠিক মাস ও সাল নির্বাচন করুন।";
+  return;
+}
+
+const payload = {
+  feedback_month: selectedMonth + "-01",
     overall_rating: Number(data.get("overall_rating")),
     helpful_aspects: [data.get("helpful_1"), data.get("helpful_2"), data.get("helpful_3")].filter(x => x && x.trim()),
     service_ratings: {},
