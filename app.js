@@ -32,6 +32,11 @@ const changeLabels = [
 
 const $ = id => document.getElementById(id);
 $("year").textContent = new Date().getFullYear();
+const monthInput = $("feedbackMonth");
+if (monthInput) {
+  const now = new Date();
+  monthInput.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+}
 
 $("overallOptions").innerHTML = overallLabels.map((x, i) =>
   `<div class="rating-option"><input type="radio" name="overall_rating" id="overall${i}" value="${i + 1}" ${i === 0 ? "required" : ""}><label for="overall${i}"><b>${i + 1}</b><span>${x}</span></label></div>`
