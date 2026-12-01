@@ -6,43 +6,44 @@ const $ = id => document.getElementById(id);
 let allRows = [];
 
 const serviceTranslations = {
-"Admission Procedure":"ভর্তি প্রক্রিয়া",
-"Medical Care":"চিকিৎসাসেবা",
-"Counseling Services":"কাউন্সেলিং সেবা",
-"Class & Sessions":"ক্লাস ও সেশন",
-"Sports & Entertainment":"খেলাধুলা ও বিনোদন",
-"Cleaning & Hygiene":"পরিচ্ছন্নতা ও স্বাস্থ্যবিধি",
-"Food Quality":"খাবারের মান",
-"Maintaining Drug-Free Environment":"মাদকমুক্ত পরিবেশ",
-"Harassment-free environment":"হয়রানিমুক্ত পরিবেশ",
-"Overall Environment of the Center":"কেন্দ্রের সামগ্রিক পরিবেশ",
-"Safety & Security Arrangements":"নিরাপত্তা ব্যবস্থা",
-"Treatment & Rehabilitation Programs":"চিকিৎসা ও পুনর্বাসন",
-"Discipline & Rules":"শৃঙ্খলা ও নিয়মকানুন",
-"Management & Administration":"ব্যবস্থাপনা ও প্রশাসন"
+ "Admission Procedure":"ভর্তি প্রক্রিয়া",
+ "Medical Care":"চিকিৎসাসেবা",
+ "Counseling Services":"কাউন্সেলিং সেবা",
+ "Class & Sessions":"ক্লাস ও সেশন",
+ "Sports & Entertainment":"খেলাধুলা ও বিনোদন",
+ "Cleaning & Hygiene":"পরিচ্ছন্নতা ও স্বাস্থ্যবিধি",
+ "Food Quality":"খাবারের মান",
+ "Maintaining Drug-Free Environment":"মাদকমুক্ত পরিবেশ",
+ "Harassment-free environment":"হয়রানিমুক্ত পরিবেশ",
+ "Environment free from physical and mental harassment":"শারীরিক ও মানসিক হয়রানিমুক্ত পরিবেশ",
+ "Overall Environment of the Center":"কেন্দ্রের সামগ্রিক পরিবেশ",
+ "Safety & Security Arrangements":"নিরাপত্তা ব্যবস্থা",
+ "Treatment & Rehabilitation Programs":"চিকিৎসা ও পুনর্বাসন",
+ "Discipline & Rules":"শৃঙ্খলা ও নিয়মকানুন",
+ "Management & Administration":"ব্যবস্থাপনা ও পরিচালনা"
 };
 
 const ratingLabels = ["অত্যন্ত খারাপ","খারাপ","মোটামুটি","ভালো","অত্যন্ত ভালো"];
 const overallLabels = ["","অত্যন্ত অসন্তুষ্ট","কিছুটা অসন্তুষ্ট","মোটামুটি","সন্তুষ্ট","অত্যন্ত সন্তুষ্ট"];
 
 const changeTranslations = {
-"Physically healthier":"শারীরিকভাবে আরও সুস্থ",
-"Mentally more stable":"মানসিকভাবে আরও স্থিতিশীল",
-"Increased self-confidence":"আত্মবিশ্বাস বৃদ্ধি",
-"Behavioral change has occurred":"আচরণে পরিবর্তন",
-"Better relationship with family":"পরিবারের সঙ্গে সম্পর্কের উন্নতি",
-"Reduced craving for drugs":"আকাঙ্ক্ষা কমেছে",
-"More attentive to work/study":"কাজ/পড়াশোনায় মনোযোগ",
-"Improved ethics and moral values":"নৈতিকতা ও মূল্যবোধের উন্নতি",
-"Became hardworking and responsible":"পরিশ্রমী ও দায়িত্বশীল",
-"Increased interest and enthusiasm in work":"কাজে আগ্রহ ও উৎসাহ",
-"Others":"অন্যান্য"
+ "Physically healthier":"শারীরিকভাবে আরও সুস্থ",
+ "Mentally more stable":"মানসিকভাবে আরও স্থিতিশীল",
+ "Increased self-confidence":"আত্মবিশ্বাস বৃদ্ধি",
+ "Behavioral change has occurred":"আচরণে পরিবর্তন",
+ "Better relationship with family":"পরিবারের সঙ্গে সম্পর্কের উন্নতি",
+ "Reduced craving for drugs":"আকাঙ্ক্ষা কমেছে",
+ "More attentive to work/study":"কাজ/পড়াশোনায় মনোযোগ",
+ "Improved ethics and moral values":"নৈতিকতা ও মূল্যবোধের উন্নতি",
+ "Became hardworking and responsible":"পরিশ্রমী ও দায়িত্বশীল",
+ "Increased interest and enthusiasm in work":"কাজে আগ্রহ ও উৎসাহ",
+ "Others":"অন্যান্য"
 };
 
 const yesNoMaybe = {
-"Yes":"হ্যাঁ",
-"No":"না",
-"Maybe":"হয়তো"
+ "Yes":"হ্যাঁ",
+ "No":"না",
+ "Maybe":"হয়তো"
 };
 
 function esc(value) {
@@ -227,7 +228,7 @@ function renderAnalytics() {
  });
 
  put("recommendAnalysis",Object.entries(recommendCounts).map(([k,v]) =>
-  `<div class="analysis-item">${esc(k)}: <b>${bn(v)}</b></div>`
+  `<div class="analysis-item">${esc(k)}: <b>${bn(v)}</b> (${bn(Math.round(v/total*100))}%)</div>`
  ).join(""));
 
  const serviceTotals = {};
@@ -245,7 +246,7 @@ function renderAnalytics() {
 
  put("serviceAnalysis",Object.keys(serviceTotals).map(key => {
   const avg = serviceTotals[key] / serviceCounts[key];
-  return `<div class="analysis-item">${esc(serviceTranslations[key] || key)}: <b>${bn(avg.toFixed(2))}/৫</b></div>`;
+  return `<div class="analysis-item">${esc(serviceTranslations[key] || key)}: <b>${bn(avg.toFixed(2))}/৫</b> — ${bn(Math.round(avg/5*100))}%</div>`;
  }).join(""));
 
  const changes = {};
@@ -258,26 +259,32 @@ function renderAnalytics() {
  put("positiveAnalysis",Object.entries(changes)
   .sort((a,b) => b[1]-a[1])
   .map(([k,v]) =>
-   `<div class="analysis-item">${esc(changeTranslations[k] || k)}: <b>${bn(v)}</b></div>`
+   `<div class="analysis-item">${esc(changeTranslations[k] || k)}: <b>${bn(v)}</b> (${bn(Math.round(v/total*100))}%)</div>`
   ).join(""));
 
- const improvements = allRows
-  .map(r => r.improvement)
-  .filter(v => v && String(v).trim());
+ const renderTextAnalysis = (values) => {
+  const counts = {};
+  values.forEach(value => {
+   const text = String(value || "").trim();
+   if (text) counts[text] = (counts[text] || 0) + 1;
+  });
 
- put("improvementAnalysis",improvements.length
-  ? improvements.map(v => `<div class="analysis-item">${esc(v)}</div>`).join("")
-  : "<p>কোনো উন্নতির পরামর্শ দেওয়া হয়নি।</p>"
- );
+  const entries = Object.entries(counts).sort((a,b) => b[1]-a[1]);
 
- const comments = allRows
-  .map(r => r.additional_comments)
-  .filter(v => v && String(v).trim());
+  return entries.length
+   ? entries.map(([value,count]) =>
+      `<div class="analysis-item">${esc(value)} <b>— ${bn(count)} বার (${bn(Math.round(count/total*100))}% জমাদানকারী)</b></div>`
+     ).join("")
+   : "";
+ };
 
- put("commentAnalysis",comments.length
-  ? comments.map(v => `<div class="analysis-item">${esc(v)}</div>`).join("")
-  : "<p>কোনো অতিরিক্ত মন্তব্য নেই।</p>"
- );
+ const improvements = allRows.map(r => r.improvement);
+ put("improvementAnalysis",renderTextAnalysis(improvements) ||
+  "<p>কোনো উন্নতির পরামর্শ দেওয়া হয়নি।</p>");
+
+ const comments = allRows.map(r => r.additional_comments);
+ put("commentAnalysis",renderTextAnalysis(comments) ||
+  "<p>কোনো অতিরিক্ত মন্তব্য নেই।</p>");
 }
 
 function openDetail(id) {
