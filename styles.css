@@ -697,3 +697,188 @@ tbody tr:hover {
     transition: none !important;
   }
 }
+
+/* =====================================
+   BARACA — DARK PREMIUM FINAL THEME
+===================================== */
+
+/* Full page background */
+html,
+body.client-body {
+  min-height: 100%;
+}
+
+body.client-body {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(5, 20, 29, 0.88),
+      rgba(8, 43, 48, 0.78),
+      rgba(8, 25, 35, 0.88)
+    ),
+    url("./baraca-building.webp") center center / cover fixed no-repeat !important;
+  background-color: #071b25 !important;
+}
+
+/* Main content */
+.client-body .shell {
+  position: relative;
+}
+
+/* Premium glass feedback form */
+.client-body .form-card {
+  background: rgba(8, 31, 41, 0.88) !important;
+  border: 1px solid rgba(137, 211, 190, 0.25) !important;
+  border-radius: 22px;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 25px 70px rgba(0,0,0,0.32);
+}
+
+/* Form headings */
+.client-body .form-head h2,
+.client-body .section-intro h3 {
+  color: #f0fff9 !important;
+}
+
+.client-body .form-head p,
+.client-body .section-intro p,
+.client-body .step-count {
+  color: #b4d0ca !important;
+}
+
+/* Question text */
+.client-body .question legend,
+.client-body form label,
+.client-body form fieldset legend {
+  color: #e8f5f0 !important;
+}
+
+.client-body .question legend small,
+.client-body form small {
+  color: #a8c4bd !important;
+}
+
+/* Question separators */
+.client-body .question {
+  border-top-color: rgba(169, 221, 204, 0.17) !important;
+}
+
+/* Rating buttons */
+.client-body .rating-option label,
+.client-body .choice-option label,
+.client-body .check-option label {
+  background: rgba(255,255,255,0.055) !important;
+  border: 1px solid rgba(151,211,194,0.22) !important;
+  color: #e6f5ef !important;
+}
+
+.client-body .rating-option label span,
+.client-body .rating-option label b {
+  color: #c5e3d9 !important;
+}
+
+.client-body .rating-option input:checked + label,
+.client-body .choice-option input:checked + label,
+.client-body .check-option input:checked + label {
+  background: rgba(33, 157, 133, 0.23) !important;
+  border-color: #55c5a8 !important;
+}
+
+/* Text fields */
+.client-body .question input:not([type="radio"]):not([type="checkbox"]),
+.client-body .question textarea,
+.client-body .question select,
+.client-body .other-field input,
+.client-body .three-inputs input {
+  background: rgba(255,255,255,0.075) !important;
+  border: 1px solid rgba(151,211,194,0.28) !important;
+  color: #f2fff9 !important;
+}
+
+.client-body input::placeholder,
+.client-body textarea::placeholder {
+  color: #9bb9b1 !important;
+}
+
+/* Service rating table */
+.client-body .service-list {
+  border-color: rgba(151,211,194,0.22) !important;
+}
+
+.client-body .service-row,
+.client-body .service-row:nth-child(even) {
+  background: rgba(255,255,255,0.045) !important;
+  border-bottom-color: rgba(151,211,194,0.15) !important;
+}
+
+.client-body .service-name {
+  color: #e5f5ef !important;
+}
+
+.client-body .service-header {
+  background: rgba(35,133,116,0.22) !important;
+  color: #b9e5d6 !important;
+}
+
+/* Number blocks */
+.client-body .section-number {
+  background: rgba(48,166,139,0.2) !important;
+  color: #8ce0c3 !important;
+}
+
+/* Progress */
+.client-body .progress-track {
+  background: rgba(255,255,255,0.12) !important;
+}
+
+/* Conditional field */
+.client-body .conditional-field {
+  background: rgba(255,255,255,0.07) !important;
+  color: #e8f5f0 !important;
+}
+
+.client-body .conditional-field label {
+  color: #e8f5f0 !important;
+}
+
+/* Form buttons */
+.client-body .btn-quiet,
+.client-body .btn-outline {
+  background: rgba(255,255,255,0.08) !important;
+  border: 1px solid rgba(151,211,194,0.25) !important;
+  color: #e8f5f0 !important;
+}
+
+.client-body .btn-primary {
+  background: linear-gradient(135deg,#168f80,#35b99b) !important;
+  color: white !important;
+}
+
+/* Privacy section */
+.client-body .privacy-strip {
+  background: rgba(9, 40, 45, 0.90) !important;
+  border: 1px solid rgba(151,211,194,0.23) !important;
+}
+
+.client-body .privacy-strip strong,
+.client-body .privacy-strip p {
+  color: #d8f2e8 !important;
+}
+
+/* Month selector */
+.client-body input[type="month"] {
+  color-scheme: dark;
+}
+
+/* Mobile */
+@media(max-width:760px) {
+  body.client-body {
+    background-attachment: scroll !important;
+    background-position: center !important;
+  }
+
+  .client-body .form-card {
+    padding: 25px 17px !important;
+  }
+}
