@@ -76,3 +76,90 @@ form .question-description {
     background-position: center center;
   }
 }
+
+/* BARACA CINEMATIC HERO UPGRADE */
+.hero {
+  min-height: 350px;
+  padding: 55px 58px;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 25px;
+  background:
+    linear-gradient(110deg, rgba(8,30,40,0.96), rgba(18,75,77,0.82));
+  box-shadow: 0 25px 65px rgba(0,0,0,0.28);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 85% 45%,
+    rgba(113,211,187,0.20),
+    transparent 38%
+  );
+  pointer-events: none;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 2;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 5vw, 58px);
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+  text-shadow: 0 5px 25px rgba(0,0,0,0.2);
+}
+
+.hero p {
+  font-size: 14px;
+  line-height: 2;
+  color: #d8e9e5;
+}
+
+.hero-meta span {
+  padding: 9px 13px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.07);
+  border-radius: 30px;
+  backdrop-filter: blur(10px);
+}
+
+.art-core {
+  border: 5px solid rgba(255,255,255,0.25);
+  box-shadow:
+    0 0 35px rgba(116,215,189,0.28),
+    0 20px 45px rgba(0,0,0,0.30);
+}
+
+.orbit {
+  border-color: rgba(150,230,211,0.35);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #168f80, #27aa91);
+  box-shadow: 0 9px 25px rgba(27,140,131,0.25);
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(27,140,131,0.35);
+}
+
+@media(max-width:760px) {
+  .hero {
+    min-height: 290px;
+    padding: 35px 24px;
+  }
+
+  .hero h1 {
+    font-size: 34px;
+  }
+
+  .hero p {
+    font-size: 12px;
+  }
+}
