@@ -163,3 +163,82 @@ form .question-description {
     font-size: 12px;
   }
 }
+
+/* BARACA PREMIUM MOTION & DETAILS */
+
+@keyframes baracaFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero,
+.form-card,
+.privacy-strip {
+  animation: baracaFadeUp 0.8s ease both;
+}
+
+.form-card {
+  animation-delay: 0.12s;
+}
+
+.privacy-strip {
+  animation-delay: 0.22s;
+}
+
+.question {
+  transition: background 0.25s ease;
+}
+
+.question:focus-within {
+  background: linear-gradient(
+    90deg,
+    rgba(226,245,238,0.35),
+    transparent
+  );
+}
+
+input,
+textarea,
+select {
+  transition: border-color 0.25s ease,
+              box-shadow 0.25s ease,
+              background 0.25s ease;
+}
+
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: #8bc9bb;
+}
+
+.btn {
+  transition: all 0.25s ease;
+}
+
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+.brand-logo {
+  border: 2px solid rgba(255,255,255,0.9);
+  box-shadow: 0 5px 18px rgba(0,0,0,0.14);
+}
+
+.topbar {
+  box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
