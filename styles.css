@@ -882,3 +882,29 @@ body.client-body {
     padding: 25px 17px !important;
   }
 }
+
+/* FIX: WHITE SECTION INTRO BANNER */
+.client-body .section-intro {
+  background: rgba(12, 48, 54, 0.72) !important;
+  border: 1px solid rgba(105, 190, 166, 0.25) !important;
+  border-left: 3px solid #d9ad62 !important;
+  border-radius: 12px !important;
+  padding: 18px 20px !important;
+  margin-bottom: 26px !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.client-body .section-intro h3 {
+  color: #e9fff6 !important;
+}
+
+.client-body .section-intro p {
+  color: #a9cec2 !important;
+}
+
+.client-body .section-number {
+  background: rgba(57, 174, 143, 0.2) !important;
+  color: #8ee0c3 !important;
+  border: 1px solid rgba(105, 210, 176, 0.25);
+}
