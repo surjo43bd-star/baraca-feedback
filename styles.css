@@ -341,3 +341,359 @@ tbody tr:hover {
     background: transparent;
   }
 }
+
+/* =========================================
+   BARACA — PREMIUM CINEMATIC REDESIGN
+   ========================================= */
+
+/* FULL PAGE BACKGROUND IMAGE */
+.client-body {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(5, 23, 30, 0.76),
+      rgba(9, 43, 45, 0.60)
+    ),
+    url("./baraca-building.webp") center center / cover fixed no-repeat !important;
+  background-color: #102b3a;
+  min-height: 100vh;
+}
+
+/* PREMIUM NAVIGATION */
+.topbar {
+  height: 84px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding-left: max(calc((100% - 1250px) / 2), 5%);
+  padding-right: max(calc((100% - 1250px) / 2), 5%);
+  background: rgba(8, 28, 34, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom: 1px solid rgba(255,255,255,0.13);
+  box-shadow: 0 8px 35px rgba(0,0,0,0.15);
+}
+
+.topbar .brand {
+  color: #fff;
+}
+
+.topbar .brand small {
+  color: #b6ccc8;
+}
+
+.top-note {
+  color: #d7e8e3;
+}
+
+/* MAIN PAGE WIDTH */
+.shell {
+  max-width: 1250px;
+  padding: 55px 28px 35px;
+}
+
+/* CINEMATIC HERO WITH REAL BUILDING PHOTO */
+.hero {
+  min-height: 490px;
+  padding: 65px;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(4, 20, 27, 0.92) 0%,
+      rgba(5, 27, 32, 0.73) 55%,
+      rgba(5, 27, 32, 0.25) 100%
+    ),
+    url("./baraca-building.webp") center 45% / cover no-repeat;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.32);
+  border: 1px solid rgba(255,255,255,0.22);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    0deg,
+    rgba(3,17,23,0.45),
+    transparent 65%
+  );
+  pointer-events: none;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  right: -120px;
+  bottom: -250px;
+  border: 1px solid rgba(255,255,255,0.24);
+  border-radius: 50%;
+  box-shadow: 0 0 0 45px rgba(255,255,255,0.035),
+              0 0 0 90px rgba(255,255,255,0.025);
+}
+
+.hero-copy {
+  max-width: 700px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero .eyebrow {
+  color: #c9b17c;
+  letter-spacing: 4px;
+  font-size: 10px;
+}
+
+.hero h1 {
+  font-size: clamp(43px, 6vw, 76px);
+  line-height: 1.06;
+  letter-spacing: -2px;
+  font-weight: 800;
+  margin: 22px 0;
+  color: #fff;
+  text-shadow: 0 5px 30px rgba(0,0,0,0.35);
+}
+
+.hero h1 em {
+  color: #d8bd83;
+}
+
+.hero p {
+  max-width: 540px;
+  font-size: 15px;
+  line-height: 2;
+  color: rgba(255,255,255,0.88);
+}
+
+.hero-meta {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hero-meta span {
+  padding: 11px 16px;
+  border: 1px solid rgba(255,255,255,0.24);
+  background: rgba(255,255,255,0.10);
+  backdrop-filter: blur(12px);
+  border-radius: 3px;
+  color: #fff;
+}
+
+/* HIDE OLD DECORATIVE CIRCLE */
+.hero-art {
+  opacity: 0.72;
+  transform: scale(0.9);
+}
+
+/* PREMIUM FORM CARD */
+.form-card {
+  margin-top: 38px;
+  padding: 48px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.75);
+  box-shadow: 0 25px 80px rgba(0,0,0,0.20);
+}
+
+.form-head h2 {
+  font-size: 30px;
+  letter-spacing: -0.8px;
+}
+
+.form-head p {
+  font-size: 13px;
+}
+
+.step-count strong {
+  font-size: 34px;
+}
+
+.progress-track {
+  height: 4px;
+  border-radius: 0;
+}
+
+.progress-track div {
+  background: linear-gradient(90deg, #b18c4d, #258e80);
+}
+
+/* QUESTION DESIGN */
+.question {
+  padding: 30px 0;
+}
+
+.question legend {
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.rating-option label {
+  min-height: 88px;
+  border-radius: 4px;
+}
+
+.rating-option input:checked + label {
+  background: #edf7f2;
+  border-color: #b18c4d;
+}
+
+.check-option label,
+.choice-option label {
+  border-radius: 4px;
+  padding: 14px;
+}
+
+.question textarea,
+.three-inputs input,
+.other-field input {
+  border-radius: 4px;
+  padding: 15px;
+}
+
+/* BUTTONS */
+.btn {
+  border-radius: 3px;
+  padding: 14px 23px;
+  letter-spacing: 0.3px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #173f42, #247c70);
+  box-shadow: 0 10px 25px rgba(20,90,78,0.20);
+}
+
+.btn-primary:hover {
+  background: #b18c4d;
+  transform: translateY(-3px);
+  box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+}
+
+/* PRIVACY SECTION */
+.privacy-strip {
+  background: rgba(255,255,255,0.96);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: 4px;
+  padding: 22px 25px;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.13);
+}
+
+/* FOOTER */
+.footer {
+  padding: 30px 5px;
+  color: #fff;
+  border-top: 1px solid rgba(255,255,255,0.25);
+}
+
+.footer a {
+  color: #e0c48e;
+}
+
+/* SMOOTH ANIMATIONS */
+@keyframes baracaReveal {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero,
+.form-card,
+.privacy-strip {
+  animation: baracaReveal 0.9s ease both;
+}
+
+.form-card {
+  animation-delay: 0.15s;
+}
+
+.privacy-strip {
+  animation-delay: 0.25s;
+}
+
+/* HOVER EFFECTS */
+.rating-option label,
+.check-option label,
+.choice-option label,
+.btn {
+  transition: all 0.3s ease;
+}
+
+.rating-option label:hover,
+.check-option label:hover,
+.choice-option label:hover {
+  border-color: #b18c4d;
+  transform: translateY(-2px);
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 760px) {
+  .topbar {
+    height: 70px;
+    padding: 0 18px;
+  }
+
+  .shell {
+    padding: 22px 14px;
+  }
+
+  .hero {
+    min-height: 410px;
+    padding: 38px 25px;
+    background-position: center center;
+  }
+
+  .hero-copy {
+    max-width: 100%;
+  }
+
+  .hero h1 {
+    font-size: 43px;
+    letter-spacing: -1px;
+  }
+
+  .hero p {
+    font-size: 13px;
+  }
+
+  .hero-art {
+    display: none;
+  }
+
+  .form-card {
+    padding: 27px 19px;
+    margin-top: 20px;
+  }
+
+  .form-head h2 {
+    font-size: 23px;
+  }
+
+  .privacy-strip {
+    padding: 17px;
+  }
+
+  .client-body {
+    background-attachment: scroll !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
