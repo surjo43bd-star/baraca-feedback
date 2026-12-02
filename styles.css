@@ -20,3 +20,59 @@ form .question-description {
   font-weight: 700 !important;
   line-height: 1.6 !important;
 }
+
+/* BARACA PREMIUM BACKGROUND */
+.client-body {
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+  min-height: 100vh;
+}
+
+.client-body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(7, 25, 34, 0.82),
+      rgba(10, 38, 43, 0.72)
+    ),
+    url("baraca-building.webp") center center / cover no-repeat;
+}
+
+.topbar {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255,255,255,0.25);
+}
+
+.form-card {
+  background: rgba(255,255,255,0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,0.55);
+  box-shadow: 0 25px 70px rgba(0,0,0,0.20);
+}
+
+.privacy-strip {
+  background: rgba(235, 248, 242, 0.94);
+  backdrop-filter: blur(12px);
+}
+
+.footer {
+  color: #ffffff;
+}
+
+.footer a {
+  color: #a9e8d9;
+}
+
+@media (max-width: 760px) {
+  .client-body::before {
+    background-position: center center;
+  }
+}
