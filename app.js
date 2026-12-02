@@ -157,10 +157,22 @@ const payload = {
     document.querySelector(".hero").classList.add("hidden");
     document.querySelector(".privacy-strip").classList.add("hidden");
     $("successScreen").classList.remove("hidden");
-  } catch (err) {
-    $("formError").textContent = "আপনার মতামত জমা দেওয়া যায়নি। অনুগ্রহ করে ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";
-    console.error(err);
-  } finally {
+ 
+} catch (err) {
+    console.error("BARACA SUPABASE ERROR:", err);
+
+    const details = [
+      err.message,
+      err.code ? "Code: " + err.code : "",
+      err.details ? "Details: " + err.details : "",
+      err.hint ? "Hint: " + err.hint : ""
+    ].filter(Boolean).join(" | ");
+
+    $("formError").textContent =
+      "Database Error: " + (details || "Unknown error");
+
+  }
+
     btn.disabled = false;
     btn.innerHTML = 'মতামত জমা দিন <span>↗</span>';
   }
