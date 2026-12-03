@@ -800,17 +800,36 @@ function renderEditForm(r) {
   };
 
   try {
-   const {error} = await client
+   /* UPDATED SUPABASE SAVE LOGIC */
+
+   const {data: updatedData, error} = await client
     .from("feedback_submissions")
     .update(payload)
-    .eq("id",r.id);
+    .eq("id", r.id)
+    .select("*")
+    .maybeSingle();
 
    if (error) throw error;
 
-   alert("সব পরিবর্তন সফলভাবে সংরক্ষণ করা হয়েছে।");
+   if (!updatedData) {
+    throw new Error(
+     "ডেটাবেজে কোনো পরিবর্তন পাওয়া যায়নি। Update permission পরীক্ষা করুন।"
+    );
+   }
 
    await loadRows();
-   openDetail(r.id);
+
+   const updatedRow = allRows.find(
+    x => String(x.id) === String(r.id)
+   );
+
+   if (!updatedRow) {
+    throw new Error("আপডেট করা তথ্য পুনরায় লোড করা যায়নি।");
+   }
+
+   alert("সব পরিবর্তন সফলভাবে সংরক্ষণ করা হয়েছে!");
+
+   openDetail(updatedRow.id);
 
   } catch(error) {
    console.error("Edit error:",error);
