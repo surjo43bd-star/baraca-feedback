@@ -66,7 +66,48 @@ function dateFmt(value) {
 }
 
 function showError(id, message) {
- $(id).textContent = message;
+ if ($(id)) $(id).textContent = message;
+}
+
+function asArray(value) {
+ if (Array.isArray(value)) return value;
+ if (typeof value === "string" && value.trim()) {
+  try {
+   const parsed = JSON.parse(value);
+   return Array.isArray(parsed) ? parsed : [];
+  } catch {
+   return [];
+  }
+ }
+ return [];
+}
+
+// ২ নম্বর প্রশ্নের বিশ্লেষণ কার্ড তৈরি
+function ensureHelpfulAnalysisCard() {
+ if ($("helpfulAnalysis")) return;
+
+ const anchor = $("serviceAnalysis");
+ if (!anchor) return;
+
+ const card = document.createElement("div");
+ card.className = "analysis-card";
+ card.innerHTML = `
+  <h3>চিকিৎসা চলাকালীন সবচেয়ে সহায়ক বিষয়সমূহ</h3>
+  <p class="analysis-subtitle">
+   ২ নম্বর প্রশ্নের উত্তর বিশ্লেষণ
+  </p>
+  <div id="helpfulAnalysis" class="analysis-list">
+   <p>বিশ্লেষণ লোড হচ্ছে…</p>
+  </div>
+ `;
+
+ const parentCard = anchor.closest(".analysis-card");
+
+ if (parentCard) {
+  parentCard.insertAdjacentElement("afterend", card);
+ } else {
+  anchor.insertAdjacentElement("afterend", card);
+ }
 }
 
 async function checkSession() {
@@ -93,6 +134,8 @@ async function enterDashboard(user) {
  $("adminEmail").textContent = user.email || "অ্যাডমিন";
  $("welcomeText").textContent = "আপনার ড্যাশবোর্ডে স্বাগতম";
 
+ ensureHelpfulAnalysisCard();
+
  await loadRows();
 }
 
@@ -100,7 +143,8 @@ $("loginForm").addEventListener("submit",async e => {
  e.preventDefault();
 
  const btn = e.submitter;
- btn.disabled = true;
+ if (btn) btn.disabled = true;
+
  showError("loginError","");
 
  const {data,error} = await client.auth.signInWithPassword({
@@ -108,7 +152,7 @@ $("loginForm").addEventListener("submit",async e => {
   password:$("password").value
  });
 
- btn.disabled = false;
+ if (btn) btn.disabled = false;
 
  if (error) {
   showError("loginError","লগইন করা যায়নি। ইমেইল ও পাসওয়ার্ড যাচাই করুন।");
@@ -137,7 +181,7 @@ function updatePeriodFilters() {
  $("yearFilter").innerHTML =
   '<option value="">সকল বছর</option>' +
   years.map(year =>
-   `<option value="${year}">${bn(year)}</option>`
+   `<option value="${esc(year)}">${bn(year)}</option>`
   ).join("");
 
  if (years.includes(selectedYear)) {
@@ -176,6 +220,7 @@ async function loadRows() {
  if (error) {
   $("feedbackRows").innerHTML =
    '<tr><td colspan="5" class="empty-cell">মতামত লোড করা যায়নি।</td></tr>';
+  console.error("Feedback load error:",error);
   return;
  }
 
@@ -220,7 +265,7 @@ function renderRows() {
     <td>${esc(dateFmt(r.created_at))}</td>
     <td><span class="pill">${esc(overallLabels[Number(r.overall_rating)] || "—")}</span></td>
     <td>${esc(yesNoMaybe[r.recommendation] || "—")}</td>
-    <td>${esc((r.positive_changes || []).slice(0,2).map(x => changeTranslations[x] || x).join(", ") || "—")}</td>
+    <td>${esc(asArray(r.positive_changes).slice(0,2).map(x => changeTranslations[x] || x).join(", ") || "—")}</td>
     <td>
      <button class="view-btn" data-id="${esc(r.id)}">বিস্তারিত</button>
      <button class="delete-row-btn btn-danger" data-id="${esc(r.id)}">মুছুন</button>
@@ -243,20 +288,27 @@ $("refreshBtn").addEventListener("click",loadRows);
 
 // বিশ্লেষণ
 function renderAnalytics() {
+ ensureHelpfulAnalysisCard();
+
  const total = filteredRows.length;
 
  const put = (id,html) => {
-  $(id).innerHTML = html || "<p>এখনো কোনো তথ্য নেই।</p>";
+  const element = $(id);
+  if (element) {
+   element.innerHTML = html || "<p>এখনো কোনো তথ্য নেই।</p>";
+  }
  };
 
  if (!total) {
   [
    "ratingAnalysis","recommendAnalysis","serviceAnalysis",
-   "positiveAnalysis","improvementAnalysis","commentAnalysis"
+   "helpfulAnalysis","positiveAnalysis",
+   "improvementAnalysis","commentAnalysis"
   ].forEach(id => put(id,"<p>এই সময়সীমায় কোনো মতামত জমা হয়নি।</p>"));
   return;
  }
 
+ // সামগ্রিক মূল্যায়ন
  const ratingCounts = {};
 
  filteredRows.forEach(r => {
@@ -268,6 +320,7 @@ function renderAnalytics() {
   `<div class="analysis-item">${esc(k)}: <b>${bn(v)}</b> (${bn(Math.round(v/total*100))}%)</div>`
  ).join(""));
 
+ // সুপারিশের ফলাফল
  const recommendCounts = {};
 
  filteredRows.forEach(r => {
@@ -279,6 +332,7 @@ function renderAnalytics() {
   `<div class="analysis-item">${esc(k)}: <b>${bn(v)}</b> (${bn(Math.round(v/total*100))}%)</div>`
  ).join(""));
 
+ // সেবার মূল্যায়ন
  const serviceTotals = {};
  const serviceCounts = {};
 
@@ -297,10 +351,37 @@ function renderAnalytics() {
   return `<div class="analysis-item">${esc(serviceTranslations[key] || key)}: <b>${bn(avg.toFixed(2))}/৫</b> — ${bn(Math.round(avg/5*100))}%</div>`;
  }).join(""));
 
+ // ২ নম্বর প্রশ্ন: চিকিৎসাকালীন সবচেয়ে সহায়ক বিষয়সমূহ
+ const helpfulCounts = {};
+
+ filteredRows.forEach(r => {
+  asArray(r.helpful_aspects).forEach(item => {
+   const value = String(item || "").trim();
+   if (value) {
+    helpfulCounts[value] = (helpfulCounts[value] || 0) + 1;
+   }
+  });
+ });
+
+ const helpfulEntries = Object.entries(helpfulCounts)
+  .sort((a,b) => b[1] - a[1]);
+
+ put("helpfulAnalysis",helpfulEntries.length
+  ? helpfulEntries.map(([value,count]) => `
+    <div class="analysis-item">
+     ${esc(value)}:
+     <b>${bn(count)} জন</b>
+     (${bn(Math.round(count/total*100))}%)
+    </div>
+   `).join("")
+  : "<p>২ নম্বর প্রশ্নের কোনো উত্তর পাওয়া যায়নি।</p>"
+ );
+
+ // ইতিবাচক পরিবর্তন
  const changes = {};
 
  filteredRows.forEach(r => {
-  (r.positive_changes || []).forEach(item => {
+  asArray(r.positive_changes).forEach(item => {
    changes[item] = (changes[item] || 0) + 1;
   });
  });
@@ -311,6 +392,7 @@ function renderAnalytics() {
    `<div class="analysis-item">${esc(changeTranslations[k] || k)}: <b>${bn(v)}</b> (${bn(Math.round(v/total*100))}%)</div>`
   ).join(""));
 
+ // লিখিত উত্তর বিশ্লেষণ
  const renderTextAnalysis = values => {
   const counts = {};
 
@@ -357,9 +439,9 @@ function openDetail(id) {
   `<p>${esc(r.feedback_month || "—")}</p>`
  );
 
- html += block("সবচেয়ে উপকারী বিষয়সমূহ",
-  (r.helpful_aspects || []).length
-   ? r.helpful_aspects.map((x,i) => `<p>${bn(i+1)}. ${esc(x)}</p>`).join("")
+ html += block("চিকিৎসাকালীন সবচেয়ে সহায়ক বিষয়সমূহ",
+  asArray(r.helpful_aspects).length
+   ? asArray(r.helpful_aspects).map((x,i) => `<p>${bn(i+1)}. ${esc(x)}</p>`).join("")
    : "<p>উল্লেখ করা হয়নি</p>"
  );
 
@@ -372,7 +454,7 @@ function openDetail(id) {
  );
 
  html += block("ইতিবাচক পরিবর্তন",
-  `<p>${esc((r.positive_changes || []).map(x => changeTranslations[x] || x).join(", ") || "নির্বাচন করা হয়নি")}</p>
+  `<p>${esc(asArray(r.positive_changes).map(x => changeTranslations[x] || x).join(", ") || "নির্বাচন করা হয়নি")}</p>
    <p>${esc(r.positive_other || "")}</p>`
  );
 
@@ -468,8 +550,8 @@ $("exportBtn").addEventListener("click",() => {
    "এন্ট্রির মাস ও সাল":r.feedback_month || "",
    "জমার সময়":dateFmt(r.created_at),
    "সামগ্রিক মূল্যায়ন":overallLabels[Number(r.overall_rating)] || "",
-   "উপকারী বিষয়সমূহ":(r.helpful_aspects || []).join(" | "),
-   "ইতিবাচক পরিবর্তন":(r.positive_changes || []).map(x => changeTranslations[x] || x).join(" | "),
+   "উপকারী বিষয়সমূহ":asArray(r.helpful_aspects).join(" | "),
+   "ইতিবাচক পরিবর্তন":asArray(r.positive_changes).map(x => changeTranslations[x] || x).join(" | "),
    "অন্যান্য ইতিবাচক পরিবর্তন":r.positive_other || "",
    "জরুরি উন্নতির পরামর্শ":r.improvement || "",
    "সবচেয়ে ভালো লেগেছে":r.impressed || "",
