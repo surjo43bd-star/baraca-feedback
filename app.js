@@ -1,9 +1,10 @@
 
 /* =========================================
    BARACA CLIENT FEEDBACK APPLICATION
-   Complete restored version
+   Bangla Display Version
 ========================================= */
 
+// ডেটাবেসে সংরক্ষণের জন্য মূল ইংরেজি নাম অপরিবর্তিত
 const serviceNames = [
   "Admission Procedure",
   "Medical Care",
@@ -21,22 +22,42 @@ const serviceNames = [
   "Management & Administration"
 ];
 
+// ওয়েবসাইটে প্রদর্শিত বাংলা সার্ভিসের নাম
+const serviceBanglaNames = [
+  "ভর্তি কার্যক্রম",
+  "চিকিৎসাসেবা",
+  "কাউন্সেলিং সেবা",
+  "ক্লাস ও সেশন",
+  "খেলাধুলা ও বিনোদন",
+  "পরিচ্ছন্নতা ও স্বাস্থ্যবিধি",
+  "খাবারের মান",
+  "মাদকমুক্ত পরিবেশ বজায় রাখা",
+  "শারীরিক ও মানসিক হয়রানিমুক্ত পরিবেশ",
+  "কেন্দ্রের সার্বিক পরিবেশ",
+  "নিরাপত্তা ও সুরক্ষা ব্যবস্থা",
+  "চিকিৎসা ও পুনর্বাসন কার্যক্রম",
+  "শৃঙ্খলা ও নিয়মকানুন",
+  "ব্যবস্থাপনা ও পরিচালনা"
+];
+
+// রেটিংয়ের বাংলা নাম
 const ratingLabels = [
-  "Very Poor",
-  "Poor",
-  "Average",
-  "Good",
-  "Very Good"
+  "অত্যন্ত খারাপ",
+  "খারাপ",
+  "মোটামুটি",
+  "ভালো",
+  "অত্যন্ত ভালো"
 ];
 
 const overallLabels = [
-  "Very Unsatisfied",
-  "Somewhat Unsatisfied",
-  "Average",
-  "Satisfied",
-  "Very Satisfied"
+  "একেবারেই অসন্তুষ্ট",
+  "কিছুটা অসন্তুষ্ট",
+  "মোটামুটি",
+  "সন্তুষ্ট",
+  "অত্যন্ত সন্তুষ্ট"
 ];
 
+// ডেটাবেসের মূল ইংরেজি value অপরিবর্তিত
 const changeLabels = [
   "Physically healthier",
   "Mentally more stable",
@@ -50,7 +71,31 @@ const changeLabels = [
   "Increased interest and enthusiasm in work"
 ];
 
+// ওয়েবসাইটে প্রদর্শিত বাংলা পরিবর্তন
+const changeBanglaLabels = [
+  "শারীরিকভাবে আরও সুস্থ হয়েছেন",
+  "মানসিকভাবে আরও স্থিতিশীল হয়েছেন",
+  "আত্মবিশ্বাস বৃদ্ধি পেয়েছে",
+  "আচরণগত পরিবর্তন এসেছে",
+  "পরিবারের সঙ্গে সম্পর্কের উন্নতি হয়েছে",
+  "মাদকের প্রতি আকাঙ্ক্ষা কমেছে",
+  "কাজ বা পড়াশোনায় মনোযোগ বেড়েছে",
+  "নৈতিকতা ও মূল্যবোধের উন্নতি হয়েছে",
+  "পরিশ্রমী ও দায়িত্বশীল হয়েছেন",
+  "কাজের প্রতি আগ্রহ ও উদ্দীপনা বেড়েছে"
+];
+
+// ডেটাবেসে আগের value-ই সংরক্ষিত হবে
+const recommendationValues = ["Yes", "No", "Maybe"];
+
+const recommendationLabels = [
+  "হ্যাঁ",
+  "না",
+  "হতে পারে"
+];
+
 const $ = id => document.getElementById(id);
+
 
 /* =========================================
    INITIAL SETUP
@@ -59,6 +104,7 @@ const $ = id => document.getElementById(id);
 if ($("year")) {
   $("year").textContent = new Date().getFullYear();
 }
+
 
 /* =========================================
    QUESTION 1: OVERALL RATING
@@ -82,6 +128,7 @@ if ($("overallOptions")) {
   `).join("");
 }
 
+
 /* =========================================
    QUESTION 3: SERVICE RATING TABLE
 ========================================= */
@@ -89,12 +136,12 @@ if ($("overallOptions")) {
 if ($("serviceRatings")) {
   $("serviceRatings").innerHTML = `
     <div class="service-row service-header">
-      <span>Service type</span>
+      <span>সেবার ধরন</span>
       ${ratingLabels.map(label => `<span>${label}</span>`).join("")}
     </div>
   ` + serviceNames.map((name, i) => `
     <div class="service-row">
-      <span class="service-name">${name}</span>
+      <span class="service-name">${serviceBanglaNames[i]}</span>
 
       ${ratingLabels.map((label, j) => `
         <span class="service-cell">
@@ -102,7 +149,7 @@ if ($("serviceRatings")) {
             type="radio"
             name="service_${i}"
             value="${j + 1}"
-            aria-label="${name}: ${label}"
+            aria-label="${serviceBanglaNames[i]}: ${label}"
             ${j === 0 ? "required" : ""}
           >
         </span>
@@ -110,6 +157,7 @@ if ($("serviceRatings")) {
     </div>
   `).join("");
 }
+
 
 /* =========================================
    QUESTION 4: POSITIVE CHANGES
@@ -124,23 +172,24 @@ if ($("changesList")) {
         name="positive_changes"
         value="${label}"
       >
-      <label for="change${i}">${label}</label>
+      <label for="change${i}">${changeBanglaLabels[i]}</label>
     </div>
   `).join("");
 }
+
 
 /* =========================================
    QUESTION 7: RECOMMENDATION
 ========================================= */
 
 if ($("recommendOptions")) {
-  $("recommendOptions").innerHTML = ["Yes", "No", "Maybe"].map((label, i) => `
+  $("recommendOptions").innerHTML = recommendationLabels.map((label, i) => `
     <div class="choice-option">
       <input
         type="radio"
         name="recommendation"
         id="recommend${i}"
-        value="${label}"
+        value="${recommendationValues[i]}"
         required
       >
       <label for="recommend${i}">${label}</label>
@@ -158,6 +207,7 @@ document.querySelectorAll('input[name="recommendation"]').forEach(input => {
     }
   });
 });
+
 
 /* =========================================
    TWO-STEP FORM NAVIGATION
@@ -207,6 +257,7 @@ function setStep(number) {
   }
 }
 
+
 /* =========================================
    STEP 1 VALIDATION
 ========================================= */
@@ -234,6 +285,7 @@ function validateStep1() {
   return true;
 }
 
+
 /* =========================================
    NEXT AND BACK BUTTONS
 ========================================= */
@@ -242,7 +294,7 @@ if ($("nextBtn")) {
   $("nextBtn").addEventListener("click", () => {
     if (!validateStep1()) {
       $("formError").textContent =
-        "Please select an overall rating and a rating for every service before continuing.";
+        "পরবর্তী ধাপে যাওয়ার আগে সার্বিক মূল্যায়ন এবং প্রতিটি সেবার জন্য একটি করে রেটিং নির্বাচন করুন।";
 
       return;
     }
@@ -256,6 +308,7 @@ if ($("backBtn")) {
     setStep(1);
   });
 }
+
 
 /* =========================================
    SUPABASE CONNECTION
@@ -283,6 +336,7 @@ function getClient() {
   );
 }
 
+
 /* =========================================
    FEEDBACK SUBMISSION
 ========================================= */
@@ -301,7 +355,7 @@ if ($("feedbackForm")) {
 
     if (!client) {
       $("formError").textContent =
-        "Supabase connection is unavailable. Please check config.js.";
+        "ডেটাবেস সংযোগ পাওয়া যাচ্ছে না। অনুগ্রহ করে config.js ফাইল পরীক্ষা করুন।";
 
       return;
     }
@@ -365,7 +419,7 @@ if ($("feedbackForm")) {
     const button = $("submitBtn");
 
     button.disabled = true;
-    button.textContent = "Submitting...";
+    button.textContent = "জমা দেওয়া হচ্ছে...";
 
     $("formError").textContent = "";
 
@@ -413,7 +467,8 @@ if ($("feedbackForm")) {
       ].filter(Boolean).join(" | ");
 
       $("formError").textContent =
-        "Submission failed: " + (details || "Unknown error");
+        "ফিডব্যাক জমা দেওয়া যায়নি। আবার চেষ্টা করুন। " +
+        (details ? "কারণ: " + details : "");
 
     } finally {
 
@@ -422,7 +477,7 @@ if ($("feedbackForm")) {
       button.disabled = false;
 
       button.innerHTML =
-        'Submit feedback <span>↗</span>';
+        'ফিডব্যাক জমা দিন <span>↗</span>';
     }
   });
 }
