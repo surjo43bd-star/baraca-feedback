@@ -5,48 +5,207 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BARACA | অ্যাডমিন ড্যাশবোর্ড</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <link rel="stylesheet" href="styles.css">
+
 <style>
-.admin-body{font-family:"Noto Sans Bengali","DM Sans",sans-serif}
-.admin-body input,.admin-body button{font-family:inherit}
-.analysis-section{margin:28px 0}
-.analysis-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-.analysis-card{background:#fff;border:1px solid #e7eaf0;border-radius:14px;padding:20px}
-.analysis-card h3{font-size:17px;margin:0 0 14px}
-.analysis-card p{font-size:14px;color:#667085}
-.admin-danger{background:#fff5f5;border:1px solid #ffd5d5;border-radius:14px;padding:20px;margin:24px 0}
-.admin-danger h3{color:#b42318;margin-top:0}
-.btn-danger{background:#b42318;color:white;border:0;padding:10px 16px;border-radius:8px;cursor:pointer}
-.btn-danger:hover{background:#912018}
-.analysis-list{display:grid;gap:10px}
-.analysis-item{font-size:14px;padding:10px;background:#f7f8fa;border-radius:8px}
-.admin-body .dashboard-intro{gap:16px;flex-wrap:wrap}
-@media(max-width:700px){.analysis-grid{grid-template-columns:1fr}.admin-main{padding:16px}}
-  .period-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin: 18px 0 22px;
+.admin-body {
+  font-family:"Noto Sans Bengali","DM Sans",sans-serif;
+  background:#f3f7f6;
+  color:#17333a;
 }
-
-.period-filter label {
-  display: grid;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #344054;
+.admin-body input,
+.admin-body button,
+.admin-body select,
+.admin-body textarea {
+  font-family:inherit;
 }
-
-.period-filter select {
-  min-width: 180px;
-  padding: 11px 14px;
-  border: 1px solid #d0d5dd;
-  border-radius: 9px;
-  background: #fff;
-  font: inherit;
+.hidden { display:none !important; }
+.admin-main { min-width:0; }
+.filter-row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:22px 0;
+}
+.filter-row select {
+  min-width:150px;
+  padding:12px;
+  border:1px solid #d7e3df;
+  border-radius:10px;
+  background:white;
+}
+.analysis-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+  margin:22px 0;
+}
+.analysis-card {
+  background:#fff;
+  border:1px solid #e1ebe7;
+  border-radius:16px;
+  padding:22px;
+  min-width:0;
+  box-shadow:0 8px 25px rgba(20,55,50,.045);
+}
+.analysis-card h3 {
+  margin:0 0 8px;
+  font-size:17px;
+}
+.analysis-subtitle {
+  color:#71847f;
+  font-size:13px;
+  margin:0 0 16px;
+}
+.analysis-item {
+  padding:11px 0;
+  border-bottom:1px solid #edf1ef;
+  line-height:1.7;
+  font-size:14px;
+}
+.analysis-item:last-child { border-bottom:0; }
+.analysis-list p { color:#71847f; }
+.view-btn,.delete-row-btn {
+  border:0;
+  border-radius:8px;
+  padding:8px 12px;
+  cursor:pointer;
+  margin:3px;
+}
+.view-btn {
+  background:#e4f2ed;
+  color:#176b5b;
+}
+.delete-row-btn {
+  background:#fff0ee;
+  color:#b13b31;
+}
+.btn-danger {
+  background:#b94338;
+  color:white;
+}
+.detail-actions,.edit-actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.edit-feedback-btn {
+  background:#176b5b;
+  color:white;
+  border:0;
+  padding:11px 16px;
+  border-radius:9px;
+  cursor:pointer;
+}
+.detail-section {
+  padding:16px 0;
+  border-bottom:1px solid #e7eeeb;
+}
+.detail-section h4 {
+  margin:0 0 12px;
+  color:#176b5b;
+}
+.detail-section p { line-height:1.8; }
+.detail-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.detail-item {
+  padding:12px;
+  background:#f3f8f6;
+  border-radius:9px;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.edit-form-wrap h3 { margin-top:0; }
+.edit-field {
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  margin:14px 0;
+}
+.edit-field input,
+.edit-field textarea,
+.edit-field select {
+  width:100%;
+  box-sizing:border-box;
+  padding:11px;
+  border:1px solid #d6e2dd;
+  border-radius:9px;
+  background:white;
+}
+.edit-field textarea { min-height:90px; }
+.edit-check {
+  display:flex;
+  gap:9px;
+  padding:8px 0;
+}
+.edit-error {
+  color:#b13b31;
+  margin:12px 0;
+}
+.edit-actions button {
+  padding:11px 16px;
+  border:0;
+  border-radius:9px;
+  cursor:pointer;
+  background:#176b5b;
+  color:white;
+}
+.edit-actions button:last-child {
+  background:#e8efec;
+  color:#24443d;
+}
+.modal {
+  position:fixed;
+  inset:0;
+  z-index:1000;
+}
+.modal-backdrop {
+  position:absolute;
+  inset:0;
+  background:rgba(5,25,30,.65);
+}
+.modal-panel {
+  position:relative;
+  background:white;
+  width:min(850px,calc(100% - 28px));
+  max-height:90vh;
+  overflow:auto;
+  margin:5vh auto;
+  padding:24px;
+  border-radius:18px;
+  box-sizing:border-box;
+}
+.modal-head {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  border-bottom:1px solid #e5ece9;
+  padding-bottom:15px;
+}
+.close-btn {
+  border:0;
+  background:#edf3f0;
+  border-radius:50%;
+  width:38px;
+  height:38px;
+  font-size:25px;
+  cursor:pointer;
+}
+@media(max-width:760px) {
+  .analysis-grid { grid-template-columns:1fr; }
+  .detail-grid { grid-template-columns:1fr; }
+  .modal-panel { padding:17px; }
+  .table-heading { gap:14px; flex-direction:column; }
 }
 </style>
 </head>
@@ -54,108 +213,106 @@
 <body class="admin-body">
 
 <aside class="sidebar">
-<a class="brand" href="index.html">
-<span class="brand-mark">B</span>
-<span><strong>BARACA</strong><small>অ্যাডমিন প্যানেল</small></span>
-</a>
-<div class="side-label">কর্মক্ষেত্র</div>
-<a class="side-link selected" href="#overview">▦ &nbsp; সারসংক্ষেপ</a>
-<a class="side-link" href="#analytics">▥ &nbsp; বিশ্লেষণ</a>
-<a class="side-link" href="#feedbackTable">▤ &nbsp; জমা দেওয়া মতামত</a>
-<div class="sidebar-bottom">
-<span class="secure-dot"></span> নিরাপদ অ্যাডমিন এলাকা<br>
-<small>শুধুমাত্র অনুমোদিত ব্যবহারকারীর জন্য</small>
-</div>
+  <a class="brand" href="index.html">
+    <span class="brand-mark">B</span>
+    <span><strong>BARACA</strong><small>অ্যাডমিন প্যানেল</small></span>
+  </a>
+
+  <div class="side-label">কর্মক্ষেত্র</div>
+  <a class="side-link selected" href="#overview">▦ &nbsp; সারসংক্ষেপ</a>
+  <a class="side-link" href="#feedbackTable">▤ &nbsp; জমা দেওয়া মতামত</a>
+
+  <div class="sidebar-bottom">
+    <span class="secure-dot"></span>
+    নিরাপদ অ্যাডমিন এলাকা<br>
+    <small>শুধুমাত্র অনুমোদিত ব্যবহারকারীর জন্য</small>
+  </div>
 </aside>
 
 <main class="admin-main">
 
 <header class="admin-top">
-<div>
-<span class="eyebrow">BARACA / প্রশাসন</span>
-<h1>মতামতের সারসংক্ষেপ</h1>
-</div>
-<div class="admin-user">
-<span class="admin-avatar">A</span>
-<span id="adminEmail">অ্যাডমিন</span>
-<button id="logoutBtn" class="btn btn-quiet btn-small hidden">লগআউট</button>
-</div>
+  <div>
+    <span class="eyebrow">BARACA / প্রশাসন</span>
+    <h1>মতামতের সারসংক্ষেপ</h1>
+  </div>
+  <div class="admin-user">
+    <span class="admin-avatar">A</span>
+    <span id="adminEmail">অ্যাডমিন</span>
+    <button id="logoutBtn" class="btn btn-quiet btn-small hidden">লগআউট</button>
+  </div>
 </header>
 
 <section id="loginPanel" class="login-panel">
-<div class="login-decoration">
-<span class="eyebrow">সীমিত প্রবেশাধিকার</span>
-<h2>স্বাগতম।</h2>
-<p>জমা দেওয়া মতামত দেখতে BARACA-এর অনুমোদিত অ্যাডমিন অ্যাকাউন্ট দিয়ে প্রবেশ করুন।</p>
-<div class="login-lock">⌑</div>
-</div>
-<form id="loginForm" class="login-form">
-<h3>অ্যাডমিন লগইন</h3>
-<label>ইমেইল ঠিকানা
-<input type="email" id="email" required autocomplete="username" placeholder="admin@example.com">
-</label>
-<label>পাসওয়ার্ড
-<input type="password" id="password" required autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড">
-</label>
-<button class="btn btn-primary full-btn" type="submit">নিরাপদে লগইন করুন ↗</button>
-<p id="loginError" class="form-error"></p>
-<small>Supabase-এ অ্যাডমিন অ্যাকাউন্ট তৈরি ও অনুমোদিত হতে হবে।</small>
-</form>
+  <div class="login-decoration">
+    <span class="eyebrow">সীমিত প্রবেশাধিকার</span>
+    <h2>স্বাগতম।</h2>
+    <p>জমা দেওয়া মতামত দেখতে BARACA-এর অনুমোদিত অ্যাডমিন অ্যাকাউন্ট দিয়ে প্রবেশ করুন।</p>
+    <div class="login-lock">⌑</div>
+  </div>
+
+  <form id="loginForm" class="login-form">
+    <h3>অ্যাডমিন লগইন</h3>
+
+    <label>
+      ইমেইল ঠিকানা
+      <input type="email" id="email" required autocomplete="username" placeholder="আপনার ইমেইল">
+    </label>
+
+    <label>
+      পাসওয়ার্ড
+      <input type="password" id="password" required autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড">
+    </label>
+
+    <button class="btn btn-primary full-btn" type="submit">নিরাপদে লগইন করুন ↗</button>
+    <p id="loginError" class="form-error"></p>
+    <small>শুধুমাত্র অনুমোদিত অ্যাডমিন প্রবেশ করতে পারবেন।</small>
+  </form>
 </section>
 
 <section id="dashboard" class="hidden">
 
-<div class="dashboard-intro" id="overview">
-<div>
-<h2 id="welcomeText">সব মতামত</h2>
-<p>ক্লায়েন্টদের জমা দেওয়া পরিচয়বিহীন চিকিৎসা-পরবর্তী মতামত।</p>
-</div>
-<div class="table-tools">
-<button class="btn btn-outline" id="exportBtn">↓ Excel ডাউনলোড</button>
-<button class="btn btn-outline" id="refreshBtn">↻ রিফ্রেশ</button>
-</div>
-</div>
+  <div class="dashboard-intro" id="overview">
+    <div>
+      <h2 id="welcomeText">সব মতামত</h2>
+      <p>ক্লায়েন্টদের জমা দেওয়া পরিচয়বিহীন চিকিৎসা-পরবর্তী মতামত।</p>
+    </div>
+    <button class="btn btn-outline" id="exportBtn">↓ Excel ডাউনলোড</button>
+  </div>
 
-<div class="stats-grid">
-<article class="stat-card">
-<span>মোট মতামত</span>
-<strong id="totalCount">—</strong>
-<small>সকল জমা</small>
-</article>
-<article class="stat-card">
-<span>অত্যন্ত সন্তুষ্ট</span>
-<strong id="verySatisfied">—</strong>
-<small>সামগ্রিক অভিজ্ঞতা</small>
-</article>
-<article class="stat-card">
-<span>কেন্দ্রটি সুপারিশ করেছেন</span>
-<strong id="recommendYes">—</strong>
-<small>হ্যাঁ উত্তর</small>
-</article>
-<article class="stat-card">
-<span>সর্বশেষ জমা</span>
-<strong id="latestDate" class="date-stat">—</strong>
-<small>সর্বশেষ মতামত</small>
-</article>
-</div>
+  <div class="stats-grid">
+    <article class="stat-card">
+      <span>মোট মতামত</span>
+      <strong id="totalCount">—</strong>
+      <small>নির্বাচিত সময়সীমা</small>
+    </article>
 
-<section class="analysis-section" id="analytics">
-<div class="table-heading">
-<div>
-<h2>মতামতের বিশ্লেষণ</h2>
-<p>প্রতিটি প্রশ্নের উত্তর ও ক্লায়েন্টদের মন্তব্যের সারসংক্ষেপ</p>
-</div>
-</div>
-  <div class="period-filter">
-  <label>বছর নির্বাচন করুন
-    <select id="yearFilter">
+    <article class="stat-card">
+      <span>অত্যন্ত সন্তুষ্ট</span>
+      <strong id="verySatisfied">—</strong>
+      <small>সামগ্রিক অভিজ্ঞতা</small>
+    </article>
+
+    <article class="stat-card">
+      <span>কেন্দ্রটি সুপারিশ করেছেন</span>
+      <strong id="recommendYes">—</strong>
+      <small>হ্যাঁ উত্তর</small>
+    </article>
+
+    <article class="stat-card">
+      <span>সর্বশেষ জমা</span>
+      <strong id="latestDate" class="date-stat">—</strong>
+      <small>সর্বশেষ মতামত</small>
+    </article>
+  </div>
+
+  <div class="filter-row">
+    <select id="yearFilter" aria-label="বছর নির্বাচন">
       <option value="">সকল বছর</option>
     </select>
-  </label>
 
-  <label>মাস নির্বাচন করুন
-    <select id="monthFilter">
-      <option value="">সারা বছর</option>
+    <select id="monthFilter" aria-label="মাস নির্বাচন">
+      <option value="">সকল মাস</option>
       <option value="01">জানুয়ারি</option>
       <option value="02">ফেব্রুয়ারি</option>
       <option value="03">মার্চ</option>
@@ -169,91 +326,107 @@
       <option value="11">নভেম্বর</option>
       <option value="12">ডিসেম্বর</option>
     </select>
-  </label>
-</div>
-<div class="analysis-grid">
-<div class="analysis-card">
-<h3>সামগ্রিক মূল্যায়ন</h3>
-<div id="ratingAnalysis" class="analysis-list">বিশ্লেষণ লোড হচ্ছে…</div>
-</div>
-<div class="analysis-card">
-<h3>সুপারিশের ফলাফল</h3>
-<div id="recommendAnalysis" class="analysis-list">বিশ্লেষণ লোড হচ্ছে…</div>
-</div>
-<div class="analysis-card">
-<h3>সেবার মূল্যায়ন</h3>
-<div id="serviceAnalysis" class="analysis-list">বিশ্লেষণ লোড হচ্ছে…</div>
-</div>
-<div class="analysis-card">
-<h3>ইতিবাচক পরিবর্তন</h3>
-<div id="positiveAnalysis" class="analysis-list">বিশ্লেষণ লোড হচ্ছে…</div>
-</div>
-<div class="analysis-card">
-<h3>উন্নতির পরামর্শ</h3>
-<div id="improvementAnalysis" class="analysis-list">বিশ্লেষণ লোড হচ্ছে…</div>
-</div>
-<div class="analysis-card">
-<h3>অতিরিক্ত মন্তব্য</h3>
-<div id="commentAnalysis" class="analysis-list">বিশ্লেষণ লোড হচ্ছে…</div>
-</div>
-</div>
-</section>
+  </div>
 
-<div class="table-card" id="feedbackTable">
-<div class="table-heading">
-<div>
-<h3>ক্লায়েন্টদের মতামত</h3>
-<p id="tableSub">জমা দেওয়া সকল উত্তর</p>
-</div>
-<div class="table-tools">
-<input id="searchInput" placeholder="মতামত খুঁজুন..." aria-label="মতামত খুঁজুন">
-</div>
-</div>
+  <div class="analysis-grid">
 
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>জমার সময়</th>
-<th>সামগ্রিক মূল্যায়ন</th>
-<th>সুপারিশ</th>
-<th>ইতিবাচক পরিবর্তন</th>
-<th>কার্যক্রম</th>
-</tr>
-</thead>
-<tbody id="feedbackRows">
-<tr><td colspan="5" class="empty-cell">মতামত লোড হচ্ছে…</td></tr>
-</tbody>
-</table>
-</div>
-<div class="table-foot">
-<span id="resultCount">০টি মতামত</span>
-<span>ক্লায়েন্টের পরিচয় সংগ্রহ করা হয় না</span>
-</div>
-</div>
+    <article class="analysis-card">
+      <h3>সামগ্রিক মূল্যায়ন</h3>
+      <p class="analysis-subtitle">১ নম্বর প্রশ্নের বিশ্লেষণ</p>
+      <div id="ratingAnalysis" class="analysis-list"></div>
+    </article>
 
-<div class="admin-danger">
-<h3>ডেটা নিয়ন্ত্রণ</h3>
-<p>এই অপশন দিয়ে জমা দেওয়া মতামত মুছে ফেলা যাবে। মুছে ফেলার আগে নিশ্চিত হতে হবে।</p>
-<button id="deleteAllBtn" class="btn-danger">সব মতামত মুছে ফেলুন</button>
-</div>
+    <article class="analysis-card">
+      <h3>কেন্দ্রটি সুপারিশ</h3>
+      <p class="analysis-subtitle">৭ নম্বর প্রশ্নের বিশ্লেষণ</p>
+      <div id="recommendAnalysis" class="analysis-list"></div>
+    </article>
+
+    <article class="analysis-card">
+      <h3>সেবার মান মূল্যায়ন</h3>
+      <p class="analysis-subtitle">প্রতিটি সেবার গড় রেটিং</p>
+      <div id="serviceAnalysis" class="analysis-list"></div>
+    </article>
+
+    <article class="analysis-card">
+      <h3>ইতিবাচক পরিবর্তন</h3>
+      <p class="analysis-subtitle">৪ নম্বর প্রশ্নের বিশ্লেষণ</p>
+      <div id="positiveAnalysis" class="analysis-list"></div>
+    </article>
+
+    <article class="analysis-card">
+      <h3>জরুরি উন্নতির পরামর্শ</h3>
+      <p class="analysis-subtitle">৫ নম্বর প্রশ্নের লিখিত উত্তর</p>
+      <div id="improvementAnalysis" class="analysis-list"></div>
+    </article>
+
+    <article class="analysis-card">
+      <h3>অতিরিক্ত মন্তব্য</h3>
+      <p class="analysis-subtitle">ক্লায়েন্টদের লিখিত মতামত</p>
+      <div id="commentAnalysis" class="analysis-list"></div>
+    </article>
+
+  </div>
+
+  <div class="table-card" id="feedbackTable">
+    <div class="table-heading">
+      <div>
+        <h3>ক্লায়েন্টদের মতামত</h3>
+        <p id="tableSub">জমা দেওয়া সকল উত্তর</p>
+      </div>
+
+      <div class="table-tools">
+        <input id="searchInput" placeholder="মতামত খুঁজুন..." aria-label="মতামত খুঁজুন">
+        <button class="btn btn-outline btn-small" id="refreshBtn">↻ রিফ্রেশ</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>জমার সময়</th>
+            <th>সামগ্রিক মূল্যায়ন</th>
+            <th>সুপারিশ</th>
+            <th>ইতিবাচক পরিবর্তন</th>
+            <th>কার্যক্রম</th>
+          </tr>
+        </thead>
+
+        <tbody id="feedbackRows">
+          <tr><td colspan="5" class="empty-cell">মতামত লোড হচ্ছে…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-foot">
+      <span id="resultCount">০টি মতামত</span>
+      <span>ক্লায়েন্টের পরিচয় সংগ্রহ করা হয় না</span>
+    </div>
+  </div>
+
+  <div style="margin:20px 0">
+    <button id="deleteAllBtn" class="btn btn-danger">সব মতামত মুছে ফেলুন</button>
+  </div>
 
 </section>
 </main>
 
 <div id="detailModal" class="modal hidden">
-<div class="modal-backdrop" id="modalBackdrop"></div>
-<div class="modal-panel">
-<div class="modal-head">
-<div>
-<span class="eyebrow">জমা দেওয়া মতামতের বিস্তারিত</span>
-<h2>ক্লায়েন্টের মতামত</h2>
-<p id="detailDate"></p>
-</div>
-<button class="close-btn" id="closeModal">×</button>
-</div>
-<div id="detailContent" class="detail-content"></div>
-</div>
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div>
+        <span class="eyebrow">জমা দেওয়া মতামতের বিস্তারিত</span>
+        <h2>ক্লায়েন্টের মতামত</h2>
+        <p id="detailDate"></p>
+      </div>
+      <button class="close-btn" id="closeModal">×</button>
+    </div>
+
+    <div id="detailContent" class="detail-content"></div>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
