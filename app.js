@@ -1,953 +1,470 @@
-
 /* =========================================
-   BARACA ADMIN DASHBOARD
-   Complete Version + Full Feedback Editing
+   BARACA CLIENT FEEDBACK APPLICATION
+   Complete Bangla Display Version
 ========================================= */
 
-const cfg = window.BARACA_CONFIG || {};
-const client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-
-const $ = id => document.getElementById(id);
-
-let allRows = [];
-let filteredRows = [];
-let editingId = null;
-
+// ডেটাবেসের মূল ইংরেজি নাম অপরিবর্তিত
 const serviceNames = [
- "Admission Procedure",
- "Medical Care",
- "Counseling Services",
- "Class & Sessions",
- "Sports & Entertainment",
- "Cleaning & Hygiene",
- "Food Quality",
- "Maintaining Drug-Free Environment",
- "Environment free from physical and mental harassment",
- "Overall Environment of the Center",
- "Safety & Security Arrangements",
- "Treatment & Rehabilitation Programs",
- "Discipline & Rules",
- "Management & Administration"
+  "Admission Procedure",
+  "Medical Care",
+  "Counseling Services",
+  "Class & Sessions",
+  "Sports & Entertainment",
+  "Cleaning & Hygiene",
+  "Food Quality",
+  "Maintaining Drug-Free Environment",
+  "Environment free from physical and mental harassment",
+  "Overall Environment of the Center",
+  "Safety & Security Arrangements",
+  "Treatment & Rehabilitation Programs",
+  "Discipline & Rules",
+  "Management & Administration"
 ];
 
-const serviceTranslations = {
- "Admission Procedure":"ভর্তি প্রক্রিয়া",
- "Medical Care":"ডাক্তারি সেবা",
- "Counseling Services":"কাউন্সেলিং সেবা",
- "Class & Sessions":"ক্লাস ও সেশন",
- "Sports & Entertainment":"খেলাধুলা ও বিনোদন",
- "Cleaning & Hygiene":"পরিষ্কার-পরিচ্ছন্নতা",
- "Food Quality":"খাবারের মান",
- "Maintaining Drug-Free Environment":"মাদকমুক্ত পরিবেশ বজায় রাখা",
- "Environment free from physical and mental harassment":"শারীরিক ও মানসিক হয়রানিমুক্ত পরিবেশ",
- "Overall Environment of the Center":"কেন্দ্রের সামগ্রিক পরিবেশ",
- "Safety & Security Arrangements":"নিরাপত্তা ও সুরক্ষা ব্যবস্থা",
- "Treatment & Rehabilitation Programs":"চিকিৎসা ও পুনর্বাসন কার্যক্রম",
- "Discipline & Rules":"শৃঙ্খলা ও নিয়মকানুন",
- "Management & Administration":"ব্যবস্থাপনা ও পরিচালনা"
-};
+// ওয়েবসাইটে প্রদর্শিত বাংলা নাম
+const serviceBanglaNames = [
+  "ভর্তি প্রক্রিয়া",
+  "ডাক্তরী সেবা",
+  "কাউন্সেলিং সেবা",
+  "ক্লাস ও সেশন",
+  "খেলাধুলা ও বিনোদন",
+  "পরিষ্কার-পরিচ্ছন্নতা",
+  "খাবারের মান",
+  "মাদকমুক্ত পরিবেশ বজায় রাখা",
+  "শারীরিক ও মানসিক হয়রানিমুক্ত পরিবেশ",
+  "কেন্দ্রের সামগ্রিক পরিবেশ",
+  "নিরাপত্তা ও সুরক্ষা ব্যবস্থা",
+  "চিকিৎসা ও পুনর্বাসন কার্যক্রম",
+  "শৃঙ্খলা ও নিয়মকানুন",
+  "ব্যবস্থাপনা ও পরিচালনা"
+];
 
 const ratingLabels = [
- "অত্যন্ত খারাপ",
- "খারাপ",
- "মোটামুটি",
- "ভালো",
- "অত্যন্ত ভালো"
+  "অত্যন্ত খারাপ",
+  "খারাপ",
+  "মোটামুটি",
+  "ভালো",
+  "অত্যন্ত ভালো"
 ];
 
 const overallLabels = [
- "",
- "একেবারেই অসন্তুষ্ট",
- "কিছুটা অসন্তুষ্ট",
- "মোটামুটি",
- "সন্তুষ্ট",
- "অত্যন্ত সন্তুষ্ট"
+  "একেবারেই অসন্তুষ্ট",
+  "কিছুটা অসন্তুষ্ট",
+  "মোটামুটি",
+  "সন্তুষ্ট",
+  "অত্যন্ত সন্তুষ্ট"
 ];
 
 const changeLabels = [
- "Physically healthier",
- "Mentally more stable",
- "Increased self-confidence",
- "Behavioral change has occurred",
- "Better relationship with family",
- "Reduced craving for drugs",
- "More attentive to work/study",
- "Improved ethics and moral values",
- "Became hardworking and responsible",
- "Increased interest and enthusiasm in work"
+  "Physically healthier",
+  "Mentally more stable",
+  "Increased self-confidence",
+  "Behavioral change has occurred",
+  "Better relationship with family",
+  "Reduced craving for drugs",
+  "More attentive to work/study",
+  "Improved ethics and moral values",
+  "Became hardworking and responsible",
+  "Increased interest and enthusiasm in work"
 ];
 
-const changeTranslations = {
- "Physically healthier":"শারীরিকভাবে আরও সুস্থ হয়েছেন",
- "Mentally more stable":"মানসিকভাবে আরও স্থিতিশীল হয়েছেন",
- "Increased self-confidence":"আত্মবিশ্বাস বৃদ্ধি পেয়েছে",
- "Behavioral change has occurred":"আচরণগত পরিবর্তন এসেছে",
- "Better relationship with family":"পরিবারের সঙ্গে সম্পর্কের উন্নতি হয়েছে",
- "Reduced craving for drugs":"মাদকের প্রতি আকাঙ্ক্ষা কমেছে",
- "More attentive to work/study":"কাজ বা পড়াশোনায় মনোযোগ বেড়েছে",
- "Improved ethics and moral values":"নৈতিকতা ও মূল্যবোধের উন্নতি হয়েছে",
- "Became hardworking and responsible":"পরিশ্রমী ও দায়িত্বশীল হয়েছেন",
- "Increased interest and enthusiasm in work":"কাজের প্রতি আগ্রহ ও উদ্দীপনা বেড়েছে"
-};
+const changeBanglaLabels = [
+  "শারীরিকভাবে আরও সুস্থ হয়েছেন",
+  "মানসিকভাবে আরও স্থিতিশীল হয়েছেন",
+  "আত্মবিশ্বাস বৃদ্ধি পেয়েছে",
+  "আচরণগত পরিবর্তন এসেছে",
+  "পরিবারের সঙ্গে সম্পর্কের উন্নতি হয়েছে",
+  "মাদকের প্রতি আকাঙ্ক্ষা কমেছে",
+  "কাজ বা পড়াশোনায় মনোযোগ বেড়েছে",
+  "নৈতিকতা ও মূল্যবোধের উন্নতি হয়েছে",
+  "পরিশ্রমী ও দায়িত্বশীল হয়েছেন",
+  "কাজের প্রতি আগ্রহ ও উদ্দীপনা বেড়েছে"
+];
 
-const recommendationLabels = {
- "Yes":"হ্যাঁ",
- "No":"না",
- "Maybe":"হতে পারে"
-};
+const recommendationValues = ["Yes", "No", "Maybe"];
 
-function esc(value) {
- return String(value ?? "").replace(/[&<>"']/g, c => ({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[c]));
-}
+const recommendationLabels = [
+  "হ্যাঁ",
+  "না",
+  "হতে পারে"
+];
 
-function bn(value) {
- return String(value ?? "").replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[Number(d)]);
-}
+const $ = id => document.getElementById(id);
 
-function dateFmt(value) {
- return value ? new Date(value).toLocaleString("bn-BD", {
-  year:"numeric",
-  month:"long",
-  day:"2-digit",
-  hour:"2-digit",
-  minute:"2-digit"
- }) : "—";
-}
-
-function showError(id,message) {
- if ($(id)) $(id).textContent = message;
-}
-
-function asArray(value) {
- if (Array.isArray(value)) return value;
-
- if (typeof value === "string" && value.trim()) {
-  try {
-   const parsed = JSON.parse(value);
-   return Array.isArray(parsed) ? parsed : [];
-  } catch {
-   return [];
-  }
- }
-
- return [];
-}
-
-function asObject(value) {
- if (value && typeof value === "object" && !Array.isArray(value)) {
-  return value;
- }
-
- if (typeof value === "string" && value.trim()) {
-  try {
-   const parsed = JSON.parse(value);
-   return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-   return {};
-  }
- }
-
- return {};
-}
 
 /* =========================================
-   LOGIN AND SESSION
+   INITIAL SETUP
 ========================================= */
 
-async function checkSession() {
- const {data:{session}} = await client.auth.getSession();
-
- if (session) {
-  await enterDashboard(session.user);
- }
+if ($("year")) {
+  $("year").textContent = new Date().getFullYear();
 }
 
-async function enterDashboard(user) {
- const {data:admin,error} = await client
-  .from("admin_users")
-  .select("user_id")
-  .eq("user_id",user.id)
-  .maybeSingle();
 
- if (error || !admin) {
-  await client.auth.signOut();
-  showError("loginError","এই অ্যাকাউন্টটি অ্যাডমিন হিসেবে অনুমোদিত নয়।");
-  return;
- }
+/* =========================================
+   QUESTION 1: OVERALL RATING
+========================================= */
 
- $("loginPanel").classList.add("hidden");
- $("dashboard").classList.remove("hidden");
- $("logoutBtn").classList.remove("hidden");
-
- $("adminEmail").textContent = user.email || "অ্যাডমিন";
- $("welcomeText").textContent = "আপনার ড্যাশবোর্ডে স্বাগতম";
-
- ensureHelpfulAnalysisCard();
-
- await loadRows();
+if ($("overallOptions")) {
+  $("overallOptions").innerHTML = overallLabels.map((label, i) => `
+    <div class="rating-option">
+      <input
+        type="radio"
+        name="overall_rating"
+        id="overall${i}"
+        value="${i + 1}"
+        ${i === 0 ? "required" : ""}
+      >
+      <label for="overall${i}">
+        <b>${i + 1}</b>
+        <span>${label}</span>
+      </label>
+    </div>
+  `).join("");
 }
 
-$("loginForm").addEventListener("submit",async e => {
- e.preventDefault();
 
- const btn = e.submitter;
+/* =========================================
+   QUESTION 3: SERVICE RATING TABLE
+========================================= */
 
- if (btn) btn.disabled = true;
+if ($("serviceRatings")) {
+  $("serviceRatings").innerHTML = `
+    <div class="service-row service-header">
+      <span>সেবার ধরন</span>
+      ${ratingLabels.map(label => `<span>${label}</span>`).join("")}
+    </div>
+  ` + serviceNames.map((name, i) => `
+    <div class="service-row">
+      <span class="service-name">${serviceBanglaNames[i]}</span>
 
- showError("loginError","");
+      ${ratingLabels.map((label, j) => `
+        <span class="service-cell">
+          <input
+            type="radio"
+            name="service_${i}"
+            value="${j + 1}"
+            aria-label="${serviceBanglaNames[i]}: ${label}"
+            ${j === 0 ? "required" : ""}
+          >
+        </span>
+      `).join("")}
+    </div>
+  `).join("");
+}
 
- const {data,error} = await client.auth.signInWithPassword({
-  email:$("email").value,
-  password:$("password").value
- });
 
- if (btn) btn.disabled = false;
+/* =========================================
+   QUESTION 4: POSITIVE CHANGES
+========================================= */
 
- if (error) {
-  showError("loginError","লগইন করা যায়নি। ইমেইল ও পাসওয়ার্ড যাচাই করুন।");
-  return;
- }
+if ($("changesList")) {
+  $("changesList").innerHTML = changeLabels.map((label, i) => `
+    <div class="check-option">
+      <input
+        type="checkbox"
+        id="change${i}"
+        name="positive_changes"
+        value="${label}"
+      >
+      <label for="change${i}">${changeBanglaLabels[i]}</label>
+    </div>
+  `).join("");
+}
 
- await enterDashboard(data.user);
+
+/* =========================================
+   QUESTION 7: RECOMMENDATION
+========================================= */
+
+if ($("recommendOptions")) {
+  $("recommendOptions").innerHTML = recommendationLabels.map((label, i) => `
+    <div class="choice-option">
+      <input
+        type="radio"
+        name="recommendation"
+        id="recommend${i}"
+        value="${recommendationValues[i]}"
+        required
+      >
+      <label for="recommend${i}">${label}</label>
+    </div>
+  `).join("");
+}
+
+document.querySelectorAll('input[name="recommendation"]').forEach(input => {
+  input.addEventListener("change", () => {
+    if ($("recommendReasonWrap")) {
+      $("recommendReasonWrap").classList.toggle(
+        "hidden",
+        input.value === "Yes"
+      );
+    }
+  });
 });
 
-$("logoutBtn").addEventListener("click",async() => {
- await client.auth.signOut();
- location.reload();
-});
 
 /* =========================================
-   PERIOD FILTER
+   TWO-STEP FORM NAVIGATION
 ========================================= */
 
-function updatePeriodFilters() {
- const years = [...new Set(
-  allRows.map(r => {
-   const date = String(r.feedback_month || r.created_at || "");
-   return date.slice(0,4);
-  }).filter(Boolean)
- )].sort().reverse();
+let currentStep = 1;
 
- const selectedYear = $("yearFilter").value;
+function setStep(number) {
+  currentStep = number;
 
- $("yearFilter").innerHTML =
-  '<option value="">সকল বছর</option>' +
-  years.map(year =>
-   `<option value="${esc(year)}">${bn(year)}</option>`
-  ).join("");
+  document.querySelectorAll(".form-step").forEach(section => {
+    section.classList.toggle(
+      "active",
+      Number(section.dataset.step) === number
+    );
+  });
 
- if (years.includes(selectedYear)) {
-  $("yearFilter").value = selectedYear;
- }
-}
-
-function applyPeriodFilter() {
- const year = $("yearFilter").value;
- const month = $("monthFilter").value;
-
- filteredRows = allRows.filter(r => {
-  const date = String(r.feedback_month || r.created_at || "");
-
-  return (!year || date.slice(0,4) === year) &&
-         (!month || date.slice(5,7) === month);
- });
-
- renderRows();
- renderAnalytics();
-}
-
-$("yearFilter").addEventListener("change",applyPeriodFilter);
-$("monthFilter").addEventListener("change",applyPeriodFilter);
-
-/* =========================================
-   LOAD DATA
-========================================= */
-
-async function loadRows() {
- $("feedbackRows").innerHTML =
-  '<tr><td colspan="5" class="empty-cell">মতামত লোড হচ্ছে…</td></tr>';
-
- const {data,error} = await client
-  .from("feedback_submissions")
-  .select("*")
-  .order("created_at",{ascending:false});
-
- if (error) {
-  $("feedbackRows").innerHTML =
-   '<tr><td colspan="5" class="empty-cell">মতামত লোড করা যায়নি।</td></tr>';
-
-  console.error(error);
-  return;
- }
-
- allRows = data || [];
-
- updatePeriodFilters();
- applyPeriodFilter();
-}
-
-/* =========================================
-   TABLE AND SUMMARY
-========================================= */
-
-function renderRows() {
- const term = $("searchInput").value.trim().toLowerCase();
-
- const rows = filteredRows.filter(r =>
-  JSON.stringify(r).toLowerCase().includes(term)
- );
-
- $("resultCount").textContent = bn(rows.length) + "টি মতামত";
- $("totalCount").textContent = bn(filteredRows.length);
-
- $("verySatisfied").textContent = bn(
-  filteredRows.filter(r => Number(r.overall_rating) === 5).length
- );
-
- $("recommendYes").textContent = filteredRows.length
-  ? bn(Math.round(
-    filteredRows.filter(r => r.recommendation === "Yes").length /
-    filteredRows.length * 100
-   )) + "%"
-  : "০%";
-
- $("latestDate").textContent = filteredRows.length
-  ? new Date(filteredRows[0].created_at).toLocaleDateString("bn-BD",{
-    month:"short",
-    day:"numeric"
-   })
-  : "—";
-
- $("tableSub").textContent = bn(filteredRows.length) + "টি পরিচয়বিহীন মতামত";
-
- $("feedbackRows").innerHTML = rows.length
-  ? rows.map(r => `
-   <tr>
-    <td>${esc(dateFmt(r.created_at))}</td>
-    <td><span class="pill">${esc(overallLabels[Number(r.overall_rating)] || "—")}</span></td>
-    <td>${esc(recommendationLabels[r.recommendation] || "—")}</td>
-    <td>${esc(asArray(r.positive_changes).slice(0,2).map(x => changeTranslations[x] || x).join(", ") || "—")}</td>
-    <td>
-     <button class="view-btn" data-id="${esc(r.id)}">বিস্তারিত</button>
-     <button class="delete-row-btn btn-danger" data-id="${esc(r.id)}">মুছুন</button>
-    </td>
-   </tr>
-  `).join("")
-  : '<tr><td colspan="5" class="empty-cell">কোনো মতামত পাওয়া যায়নি।</td></tr>';
-
- document.querySelectorAll(".view-btn").forEach(btn =>
-  btn.addEventListener("click",() => openDetail(btn.dataset.id))
- );
-
- document.querySelectorAll(".delete-row-btn").forEach(btn =>
-  btn.addEventListener("click",() => deleteOne(btn.dataset.id))
- );
-}
-
-$("searchInput").addEventListener("input",renderRows);
-$("refreshBtn").addEventListener("click",loadRows);
-
-/* =========================================
-   ANALYSIS CARD FOR QUESTION 2
-========================================= */
-
-function ensureHelpfulAnalysisCard() {
- if ($("helpfulAnalysis")) return;
-
- const anchor = $("serviceAnalysis");
- if (!anchor) return;
-
- const card = document.createElement("div");
- card.className = "analysis-card";
-
- card.innerHTML = `
-  <h3>চিকিৎসাকালীন সবচেয়ে সহায়ক বিষয়সমূহ</h3>
-  <p class="analysis-subtitle">২ নম্বর প্রশ্নের উত্তর বিশ্লেষণ</p>
-  <div id="helpfulAnalysis" class="analysis-list">
-   <p>বিশ্লেষণ লোড হচ্ছে…</p>
-  </div>
- `;
-
- const parentCard = anchor.closest(".analysis-card");
-
- if (parentCard) {
-  parentCard.insertAdjacentElement("afterend",card);
- } else {
-  anchor.insertAdjacentElement("afterend",card);
- }
-}
-
-/* =========================================
-   ANALYTICS
-========================================= */
-
-function renderAnalytics() {
- ensureHelpfulAnalysisCard();
-
- const total = filteredRows.length;
-
- const put = (id,html) => {
-  const element = $(id);
-  if (element) {
-   element.innerHTML = html || "<p>এখনো কোনো তথ্য নেই।</p>";
+  if ($("stepLabel")) {
+    $("stepLabel").textContent = String(number).padStart(2, "0");
   }
- };
 
- if (!total) {
-  [
-   "ratingAnalysis",
-   "recommendAnalysis",
-   "serviceAnalysis",
-   "helpfulAnalysis",
-   "positiveAnalysis",
-   "improvementAnalysis",
-   "commentAnalysis"
-  ].forEach(id =>
-   put(id,"<p>এই সময়সীমায় কোনো মতামত জমা হয়নি।</p>")
+  if ($("progressBar")) {
+    $("progressBar").style.width = number === 1 ? "50%" : "100%";
+  }
+
+  if ($("backBtn")) {
+    $("backBtn").disabled = number === 1;
+  }
+
+  if ($("nextBtn")) {
+    $("nextBtn").classList.toggle("hidden", number === 2);
+  }
+
+  if ($("submitBtn")) {
+    $("submitBtn").classList.toggle("hidden", number === 1);
+  }
+
+  if ($("formError")) {
+    $("formError").textContent = "";
+  }
+
+  if ($("formCard")) {
+    window.scrollTo({
+      top: $("formCard").offsetTop - 15,
+      behavior: "smooth"
+    });
+  }
+}
+
+
+/* =========================================
+   STEP 1 VALIDATION
+========================================= */
+
+function validateStep1() {
+  const form = $("feedbackForm");
+
+  if (!form) return false;
+
+  const requiredNames = [
+    "overall_rating",
+    ...serviceNames.map((_, i) => "service_" + i)
+  ];
+
+  for (const name of requiredNames) {
+    const selected = form.querySelector(
+      `input[name="${name}"]:checked`
+    );
+
+    if (!selected) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+
+/* =========================================
+   NEXT AND BACK BUTTONS
+========================================= */
+
+if ($("nextBtn")) {
+  $("nextBtn").addEventListener("click", () => {
+    if (!validateStep1()) {
+      $("formError").textContent =
+        "পরবর্তী ধাপে যাওয়ার আগে সার্বিক মূল্যায়ন এবং প্রতিটি সেবার জন্য একটি করে রেটিং নির্বাচন করুন।";
+
+      return;
+    }
+
+    setStep(2);
+  });
+}
+
+if ($("backBtn")) {
+  $("backBtn").addEventListener("click", () => {
+    setStep(1);
+  });
+}
+
+
+/* =========================================
+   SUPABASE CONNECTION
+========================================= */
+
+function getClient() {
+  const config = window.BARACA_CONFIG || {};
+
+  if (
+    !config.supabaseUrl ||
+    !config.supabaseAnonKey ||
+    config.supabaseUrl.includes("PASTE_") ||
+    config.supabaseAnonKey.includes("PASTE_")
+  ) {
+    return null;
+  }
+
+  if (!window.supabase) {
+    return null;
+  }
+
+  return window.supabase.createClient(
+    config.supabaseUrl,
+    config.supabaseAnonKey
   );
-
-  return;
- }
-
- // সামগ্রিক মূল্যায়ন
- const ratingCounts = {};
-
- filteredRows.forEach(r => {
-  const label = overallLabels[Number(r.overall_rating)] || "অন্যান্য";
-  ratingCounts[label] = (ratingCounts[label] || 0) + 1;
- });
-
- put("ratingAnalysis",Object.entries(ratingCounts).map(([k,v]) =>
-  `<div class="analysis-item">${esc(k)}: <b>${bn(v)}</b> (${bn(Math.round(v/total*100))}%)</div>`
- ).join(""));
-
- // সুপারিশ
- const recommendCounts = {};
-
- filteredRows.forEach(r => {
-  const label = recommendationLabels[r.recommendation] || "উত্তর নেই";
-  recommendCounts[label] = (recommendCounts[label] || 0) + 1;
- });
-
- put("recommendAnalysis",Object.entries(recommendCounts).map(([k,v]) =>
-  `<div class="analysis-item">${esc(k)}: <b>${bn(v)}</b> (${bn(Math.round(v/total*100))}%)</div>`
- ).join(""));
-
- // সার্ভিস রেটিং
- const serviceTotals = {};
- const serviceCounts = {};
-
- filteredRows.forEach(r => {
-  Object.entries(asObject(r.service_ratings)).forEach(([key,value]) => {
-   const n = Number(value);
-
-   if (!Number.isNaN(n) && n > 0) {
-    serviceTotals[key] = (serviceTotals[key] || 0) + n;
-    serviceCounts[key] = (serviceCounts[key] || 0) + 1;
-   }
-  });
- });
-
- put("serviceAnalysis",Object.keys(serviceTotals).map(key => {
-  const avg = serviceTotals[key] / serviceCounts[key];
-
-  return `
-   <div class="analysis-item">
-    ${esc(serviceTranslations[key] || key)}:
-    <b>${bn(avg.toFixed(2))}/৫</b>
-    — ${bn(Math.round(avg/5*100))}%
-   </div>
-  `;
- }).join(""));
-
- // প্রশ্ন ২: সহায়ক বিষয়
- const helpfulCounts = {};
-
- filteredRows.forEach(r => {
-  asArray(r.helpful_aspects).forEach(item => {
-   const value = String(item || "").trim();
-
-   if (value) {
-    helpfulCounts[value] = (helpfulCounts[value] || 0) + 1;
-   }
-  });
- });
-
- put("helpfulAnalysis",Object.entries(helpfulCounts)
-  .sort((a,b) => b[1]-a[1])
-  .map(([value,count]) => `
-   <div class="analysis-item">
-    ${esc(value)}:
-    <b>${bn(count)} জন</b>
-    (${bn(Math.round(count/total*100))}%)
-   </div>
-  `).join("") || "<p>২ নম্বর প্রশ্নের কোনো উত্তর পাওয়া যায়নি।</p>"
- );
-
- // ইতিবাচক পরিবর্তন
- const changes = {};
-
- filteredRows.forEach(r => {
-  asArray(r.positive_changes).forEach(item => {
-   changes[item] = (changes[item] || 0) + 1;
-  });
- });
-
- put("positiveAnalysis",Object.entries(changes)
-  .sort((a,b) => b[1]-a[1])
-  .map(([k,v]) =>
-   `<div class="analysis-item">${esc(changeTranslations[k] || k)}: <b>${bn(v)}</b> (${bn(Math.round(v/total*100))}%)</div>`
-  ).join(""));
-
- // লিখিত উত্তর
- const renderTextAnalysis = values => {
-  const counts = {};
-
-  values.forEach(value => {
-   const text = String(value || "").trim();
-
-   if (text) {
-    counts[text] = (counts[text] || 0) + 1;
-   }
-  });
-
-  return Object.entries(counts)
-   .sort((a,b) => b[1]-a[1])
-   .map(([value,count]) =>
-    `<div class="analysis-item">${esc(value)} <b>— ${bn(count)} বার (${bn(Math.round(count/total*100))}% জমাদানকারী)</b></div>`
-   ).join("");
- };
-
- put("improvementAnalysis",
-  renderTextAnalysis(filteredRows.map(r => r.improvement)) ||
-  "<p>কোনো উন্নতির পরামর্শ দেওয়া হয়নি।</p>"
- );
-
- put("commentAnalysis",
-  renderTextAnalysis(filteredRows.map(r => r.additional_comments)) ||
-  "<p>কোনো অতিরিক্ত মন্তব্য নেই।</p>"
- );
 }
 
-/* =========================================
-   DETAIL VIEW
-========================================= */
-
-function openDetail(id) {
- const r = allRows.find(x => String(x.id) === String(id));
- if (!r) return;
-
- editingId = String(id);
-
- $("detailDate").textContent = dateFmt(r.created_at);
-
- const block = (title,body) =>
-  `<section class="detail-section"><h4>${title}</h4>${body}</section>`;
-
- let html = `
-  <div class="detail-actions">
-   <button type="button" class="edit-feedback-btn" id="startEditBtn">
-    ✎ সব উত্তর সম্পাদনা করুন
-   </button>
-  </div>
- `;
-
- html += block("সামগ্রিক মূল্যায়ন",
-  `<p><strong>${esc(overallLabels[Number(r.overall_rating)] || "—")}</strong></p>`
- );
-
- html += block("এন্ট্রির মাস ও সাল",
-  `<p>${esc(r.feedback_month || "—")}</p>`
- );
-
- html += block("২ নম্বর প্রশ্ন: চিকিৎসাকালীন সবচেয়ে সহায়ক বিষয়সমূহ",
-  asArray(r.helpful_aspects).length
-   ? asArray(r.helpful_aspects).map((x,i) =>
-      `<p>${bn(i+1)}. ${esc(x)}</p>`
-     ).join("")
-   : "<p>উল্লেখ করা হয়নি</p>"
- );
-
- html += block("সেবার মান মূল্যায়ন",
-  `<div class="detail-grid">${
-   Object.entries(asObject(r.service_ratings)).map(([k,v]) =>
-    `<div class="detail-item">
-      <span>${esc(serviceTranslations[k] || k)}</span>
-      <strong>${esc(ratingLabels[Number(v)-1] || "—")}</strong>
-     </div>`
-   ).join("")
-  }</div>`
- );
-
- html += block("ইতিবাচক পরিবর্তন",
-  `<p>${esc(asArray(r.positive_changes).map(x => changeTranslations[x] || x).join(", ") || "নির্বাচন করা হয়নি")}</p>
-   <p>${esc(r.positive_other || "")}</p>`
- );
-
- html += block("পরামর্শ ও মন্তব্য",
-  `<p><b>জরুরি উন্নতির প্রয়োজন:</b> ${esc(r.improvement || "উল্লেখ করা হয়নি")}</p>
-   <p><b>সবচেয়ে ভালো লেগেছে:</b> ${esc(r.impressed || "উল্লেখ করা হয়নি")}</p>
-   <p><b>অতিরিক্ত মন্তব্য:</b> ${esc(r.additional_comments || "উল্লেখ করা হয়নি")}</p>`
- );
-
- html += block("কেন্দ্রটি সুপারিশ",
-  `<p><b>${esc(recommendationLabels[r.recommendation] || "—")}</b></p>
-   <p>${esc(r.recommend_reason || "")}</p>`
- );
-
- $("detailContent").innerHTML = html;
-
- $("detailModal").classList.remove("hidden");
-
- $("startEditBtn").addEventListener("click",() => {
-  renderEditForm(r);
- });
-}
 
 /* =========================================
-   EDIT FORM
+   FEEDBACK SUBMISSION
 ========================================= */
 
-function renderEditForm(r) {
- const helpful = asArray(r.helpful_aspects);
- const services = asObject(r.service_ratings);
- const changes = asArray(r.positive_changes);
+if ($("feedbackForm")) {
+  $("feedbackForm").addEventListener("submit", async event => {
+    event.preventDefault();
 
- const ratingOptions = (selected) => [1,2,3,4,5].map(n => `
-  <option value="${n}" ${Number(selected) === n ? "selected" : ""}>
-   ${n} — ${ratingLabels[n-1]}
-  </option>
- `).join("");
+    if (currentStep !== 2) return;
 
- const overallOptions = [1,2,3,4,5].map(n => `
-  <option value="${n}" ${Number(r.overall_rating) === n ? "selected" : ""}>
-   ${n} — ${overallLabels[n]}
-  </option>
- `).join("");
+    const form = event.currentTarget;
 
- const monthValue = String(r.feedback_month || "").slice(0,7);
+    if (!form.reportValidity()) return;
 
- let html = `
-  <div class="edit-form-wrap">
-   <h3>ফিডব্যাক সম্পাদনা</h3>
-   <p>প্রয়োজন অনুযায়ী উত্তরগুলো পরিবর্তন করে সংরক্ষণ করুন।</p>
+    const client = getClient();
 
-   <form id="editFeedbackForm">
+    if (!client) {
+      $("formError").textContent =
+        "ডেটাবেস সংযোগ পাওয়া যাচ্ছে না। অনুগ্রহ করে config.js ফাইল পরীক্ষা করুন।";
 
-    <div class="edit-field">
-     <label>১. সামগ্রিক মূল্যায়ন</label>
-     <select name="overall_rating" required>
-      ${overallOptions}
-     </select>
-    </div>
+      return;
+    }
 
-    <div class="edit-field">
-     <label>এন্ট্রির মাস ও সাল</label>
-     <input type="month" name="feedback_month" value="${esc(monthValue)}">
-    </div>
+    const formData = new FormData(form);
 
-    <h4>২. চিকিৎসাকালীন সবচেয়ে সহায়ক বিষয়সমূহ</h4>
- `;
+    const payload = {
+      overall_rating: Number(
+        formData.get("overall_rating")
+      ),
 
- for (let i=0;i<3;i++) {
-  html += `
-   <div class="edit-field">
-    <label>সহায়ক বিষয় ${bn(i+1)}</label>
-    <input
-     type="text"
-     name="helpful_${i+1}"
-     value="${esc(helpful[i] || "")}"
-     placeholder="উত্তর লিখুন"
-    >
-   </div>
-  `;
- }
+      helpful_aspects: [
+        formData.get("helpful_1"),
+        formData.get("helpful_2"),
+        formData.get("helpful_3")
+      ].filter(value => value && value.trim()),
 
- html += `
-    <h4>৩. সেবার মান মূল্যায়ন</h4>
- `;
+      service_ratings: {},
 
- serviceNames.forEach((name,index) => {
-  html += `
-   <div class="edit-field">
-    <label>${esc(serviceTranslations[name] || name)}</label>
-    <select name="service_${index}" required>
-     ${ratingOptions(services[name])}
-    </select>
-   </div>
-  `;
- });
+      positive_changes:
+        formData.getAll("positive_changes"),
 
- html += `
-    <h4>৪. ইতিবাচক পরিবর্তন</h4>
- `;
+      positive_other:
+        formData.get("positive_other") || "",
 
- changeLabels.forEach((name,index) => {
-  html += `
-   <label class="edit-check">
-    <input
-     type="checkbox"
-     name="positive_changes"
-     value="${esc(name)}"
-     ${changes.includes(name) ? "checked" : ""}
-    >
-    <span>${esc(changeTranslations[name] || name)}</span>
-   </label>
-  `;
- });
+      improvement:
+        formData.get("improvement") || "",
 
- html += `
-    <div class="edit-field">
-     <label>অন্যান্য ইতিবাচক পরিবর্তন</label>
-     <textarea name="positive_other">${esc(r.positive_other || "")}</textarea>
-    </div>
+      impressed:
+        formData.get("impressed") || "",
 
-    <h4>৫. জরুরি উন্নতির পরামর্শ</h4>
-    <div class="edit-field">
-     <textarea name="improvement">${esc(r.improvement || "")}</textarea>
-    </div>
+      recommendation:
+        formData.get("recommendation"),
 
-    <h4>৬. সবচেয়ে ভালো লেগেছে</h4>
-    <div class="edit-field">
-     <textarea name="impressed">${esc(r.impressed || "")}</textarea>
-    </div>
+      recommend_reason:
+        formData.get("recommend_reason") || "",
 
-    <h4>৭. কেন্দ্রটি অন্যকে সুপারিশ করবেন?</h4>
-    <div class="edit-field">
-     <select name="recommendation" required>
-      <option value="Yes" ${r.recommendation === "Yes" ? "selected" : ""}>হ্যাঁ</option>
-      <option value="No" ${r.recommendation === "No" ? "selected" : ""}>না</option>
-      <option value="Maybe" ${r.recommendation === "Maybe" ? "selected" : ""}>হতে পারে</option>
-     </select>
-    </div>
+      additional_comments:
+        formData.get("additional_comments") || ""
+    };
 
-    <div class="edit-field">
-     <label>সুপারিশের কারণ</label>
-     <textarea name="recommend_reason">${esc(r.recommend_reason || "")}</textarea>
-    </div>
+    // মাস ও সাল সংরক্ষণ
+    const monthInput = $("feedbackMonth");
 
-    <h4>অতিরিক্ত মন্তব্য</h4>
-    <div class="edit-field">
-     <textarea name="additional_comments">${esc(r.additional_comments || "")}</textarea>
-    </div>
+    if (monthInput && monthInput.value) {
+      payload.feedback_month = monthInput.value + "-01";
+    }
 
-    <div id="editError" class="edit-error"></div>
+    // প্রতিটি সেবার রেটিং সংরক্ষণ
+    serviceNames.forEach((name, index) => {
+      const selected = formData.get("service_" + index);
 
-    <div class="edit-actions">
-     <button type="submit" id="saveEditBtn">পরিবর্তন সংরক্ষণ করুন</button>
-     <button type="button" id="cancelEditBtn">বাতিল</button>
-    </div>
+      payload.service_ratings[name] =
+        selected ? Number(selected) : null;
+    });
 
-   </form>
-  </div>
- `;
+    const button = $("submitBtn");
 
- $("detailContent").innerHTML = html;
+    button.disabled = true;
+    button.textContent = "জমা দেওয়া হচ্ছে...";
 
- $("cancelEditBtn").addEventListener("click",() => {
-  openDetail(r.id);
- });
+    $("formError").textContent = "";
 
- $("editFeedbackForm").addEventListener("submit",async e => {
-  e.preventDefault();
+    try {
+      const { data, error } = await client
+        .from("feedback_submissions")
+        .insert(payload)
+        .select();
 
-  const form = e.currentTarget;
-  const btn = $("saveEditBtn");
+      if (error) {
+        throw error;
+      }
 
-  btn.disabled = true;
-  btn.textContent = "সংরক্ষণ হচ্ছে...";
+      if ($("formCard")) {
+        $("formCard").classList.add("hidden");
+      }
 
-  $("editError").textContent = "";
+      const hero = document.querySelector(".hero");
 
-  const formData = new FormData(form);
+      if (hero) {
+        hero.classList.add("hidden");
+      }
 
-  const updatedServices = {};
+      const privacy = document.querySelector(".privacy-strip");
 
-  serviceNames.forEach((name,index) => {
-   updatedServices[name] = Number(
-    formData.get("service_" + index)
-   );
+      if (privacy) {
+        privacy.classList.add("hidden");
+      }
+
+      if ($("successScreen")) {
+        $("successScreen").classList.remove("hidden");
+      }
+
+    } catch (error) {
+
+      console.error("BARACA SUPABASE ERROR:", error);
+
+      const details = [
+        error.message,
+        error.code ? "Code: " + error.code : "",
+        error.details ? "Details: " + error.details : "",
+        error.hint ? "Hint: " + error.hint : ""
+      ].filter(Boolean).join(" | ");
+
+      $("formError").textContent =
+        "ফিডব্যাক জমা দেওয়া যায়নি। আবার চেষ্টা করুন। " +
+        (details ? "কারণ: " + details : "");
+
+    } finally {
+
+      button.disabled = false;
+
+      button.innerHTML =
+        'মতামত জমা দিন <span>↗</span>';
+    }
   });
-
-  const updatedHelpful = [
-   formData.get("helpful_1"),
-   formData.get("helpful_2"),
-   formData.get("helpful_3")
-  ].map(x => String(x || "").trim()).filter(Boolean);
-
-  const updatedChanges = formData.getAll("positive_changes");
-
-  const month = formData.get("feedback_month");
-
-  const payload = {
-   overall_rating:Number(formData.get("overall_rating")),
-   helpful_aspects:updatedHelpful,
-   service_ratings:updatedServices,
-   positive_changes:updatedChanges,
-   positive_other:String(formData.get("positive_other") || "").trim(),
-   improvement:String(formData.get("improvement") || "").trim(),
-   impressed:String(formData.get("impressed") || "").trim(),
-   recommendation:formData.get("recommendation"),
-   recommend_reason:String(formData.get("recommend_reason") || "").trim(),
-   additional_comments:String(formData.get("additional_comments") || "").trim(),
-   feedback_month:month ? month + "-01" : null
-  };
-
-  try {
-   const {error} = await client
-    .from("feedback_submissions")
-    .update(payload)
-    .eq("id",r.id);
-
-   if (error) throw error;
-
-   alert("সব পরিবর্তন সফলভাবে সংরক্ষণ করা হয়েছে।");
-
-   await loadRows();
-   openDetail(r.id);
-
-  } catch(error) {
-   console.error("Edit error:",error);
-
-   $("editError").textContent =
-    "পরিবর্তন সংরক্ষণ করা যায়নি। " +
-    (error.message || "Supabase সংযোগ বা অনুমতি পরীক্ষা করুন।");
-
-   btn.disabled = false;
-   btn.textContent = "পরিবর্তন সংরক্ষণ করুন";
-  }
- });
 }
-
-/* =========================================
-   CLOSE DETAIL MODAL
-========================================= */
-
-$("closeModal").addEventListener("click",() => {
- $("detailModal").classList.add("hidden");
- editingId = null;
-});
-
-$("modalBackdrop").addEventListener("click",() => {
- $("detailModal").classList.add("hidden");
- editingId = null;
-});
-
-/* =========================================
-   DELETE ONE FEEDBACK
-========================================= */
-
-async function deleteOne(id) {
- if (!confirm("এই মতামতটি স্থায়ীভাবে মুছে ফেলতে চান?")) return;
-
- const {error} = await client
-  .from("feedback_submissions")
-  .delete()
-  .eq("id",id);
-
- if (error) {
-  alert("মুছে ফেলা যায়নি। Supabase DELETE permission যাচাই করুন।");
-  return;
- }
-
- alert("মতামতটি মুছে ফেলা হয়েছে।");
- await loadRows();
-}
-
-/* =========================================
-   DELETE ALL FEEDBACK
-========================================= */
-
-$("deleteAllBtn").addEventListener("click",async() => {
- if (!allRows.length) {
-  alert("মুছে ফেলার মতো কোনো মতামত নেই।");
-  return;
- }
-
- const ok = confirm(
-  "সতর্কতা: সব জমা দেওয়া মতামত স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?"
- );
-
- if (!ok) return;
-
- const second = prompt("নিশ্চিত করতে DELETE লিখুন:");
-
- if (second !== "DELETE") {
-  alert("মুছে ফেলার কাজ বাতিল করা হয়েছে।");
-  return;
- }
-
- const {error} = await client
-  .from("feedback_submissions")
-  .delete()
-  .gte("created_at","1970-01-01T00:00:00Z");
-
- if (error) {
-  alert("ডেটা মুছে ফেলা যায়নি। Supabase DELETE permission যাচাই করুন।");
-  return;
- }
-
- alert("সব মতামত মুছে ফেলা হয়েছে।");
- await loadRows();
-});
-
-/* =========================================
-   EXCEL EXPORT
-========================================= */
-
-$("exportBtn").addEventListener("click",() => {
- if (!filteredRows.length) {
-  alert("Export করার মতো কোনো তথ্য নেই।");
-  return;
- }
-
- if (!window.XLSX) {
-  alert("Excel export library লোড হয়নি। পেজটি Refresh করুন।");
-  return;
- }
-
- const data = filteredRows.map(r => {
-  const row = {
-   "এন্ট্রির মাস ও সাল":r.feedback_month || "",
-   "জমার সময়":dateFmt(r.created_at),
-   "সামগ্রিক মূল্যায়ন":overallLabels[Number(r.overall_rating)] || "",
-   "উপকারী বিষয়সমূহ":asArray(r.helpful_aspects).join(" | "),
-   "ইতিবাচক পরিবর্তন":asArray(r.positive_changes).map(x => changeTranslations[x] || x).join(" | "),
-   "অন্যান্য ইতিবাচক পরিবর্তন":r.positive_other || "",
-   "জরুরি উন্নতির পরামর্শ":r.improvement || "",
-   "সবচেয়ে ভালো লেগেছে":r.impressed || "",
-   "সুপারিশ":recommendationLabels[r.recommendation] || r.recommendation || "",
-   "সুপারিশের কারণ":r.recommend_reason || "",
-   "অতিরিক্ত মন্তব্য":r.additional_comments || ""
-  };
-
-  Object.entries(asObject(r.service_ratings)).forEach(([key,value]) => {
-   row["সেবা: " + (serviceTranslations[key] || key)] =
-    ratingLabels[Number(value)-1] || value;
-  });
-
-  return row;
- });
-
- const worksheet = XLSX.utils.json_to_sheet(data);
- const workbook = XLSX.utils.book_new();
-
- XLSX.utils.book_append_sheet(workbook,worksheet,"BARACA Feedback");
-
- XLSX.writeFile(
-  workbook,
-  "BARACA-Feedback-" + new Date().toISOString().slice(0,10) + ".xlsx"
- );
-});
-
-/* =========================================
-   START
-========================================= */
-
-checkSession();
