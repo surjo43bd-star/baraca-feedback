@@ -3,11 +3,10 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>BARACA | ক্লায়েন্ট মতামত</title>
-
-<meta name="description" content="BARACA-এর গোপনীয় ক্লায়েন্ট মতামত ও অভিজ্ঞতা শেয়ার করার পোর্টাল।">
+<meta name="description" content="BARACA-এর গোপনীয় ক্লায়েন্ট মতামত ফর্ম।">
 <meta name="theme-color" content="#102b3a">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,38 +16,8 @@
 <link rel="stylesheet" href="styles.css">
 
 <style>
-:root {
-  --baraca-dark: #102b3a;
-  --baraca-green: #1b766b;
-  --baraca-gold: #c9a66c;
-  --baraca-white: #f8f7f2;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 100px;
-}
-
 body {
-  font-family: "Noto Sans Bengali", "Manrope", sans-serif;
-}
-
-/* NAVIGATION */
-.topbar {
-  height: 88px;
-  padding: 0 max(calc((100% - 1300px)/2), 5%);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 25px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  text-decoration: none;
-  flex-shrink: 0;
+  font-family: "Noto Sans Bengali", sans-serif;
 }
 
 .brand-logo {
@@ -58,208 +27,24 @@ body {
   border-radius: 50%;
   background: #fff;
   padding: 3px;
-  border: 1px solid rgba(255,255,255,.3);
 }
 
-.brand strong {
-  font-family: "Manrope", sans-serif;
-  font-size: 17px;
-  letter-spacing: 3px;
-}
-
-.brand small {
-  font-size: 9px;
-  letter-spacing: .5px;
-}
-
-.main-nav {
-  display: flex;
-  align-items: center;
-  gap: 30px;
-}
-
-.main-nav a {
-  color: rgba(255,255,255,.78);
-  text-decoration: none;
-  font-family: "Noto Sans Bengali", sans-serif;
-  font-size: 11px;
-  transition: .25s ease;
-}
-
-.main-nav a:hover {
-  color: var(--baraca-gold);
-}
-
-.nav-cta {
-  padding: 12px 19px;
-  border: 1px solid rgba(201,166,108,.7);
-  color: #e6d0a7 !important;
-}
-
-/* HERO */
-.hero {
-  min-height: 540px;
-  padding: 70px;
-  display: flex;
-  align-items: center;
-  border-radius: 3px;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(5,20,27,.94) 0%,
-      rgba(5,25,30,.76) 52%,
-      rgba(5,25,30,.18) 100%
-    ),
-    url("./baraca-building.webp") center 45% / cover no-repeat;
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-copy {
-  max-width: 760px;
-}
-
-.hero-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: #e1c28c;
-  font-family: "Manrope", sans-serif;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-}
-
-.hero-label::before {
-  content: "";
-  width: 30px;
-  height: 1px;
-  background: var(--baraca-gold);
-}
-
-.hero h1 {
-  max-width: 720px;
-  font-size: clamp(40px, 6vw, 72px);
-  line-height: 1.25;
-  letter-spacing: -1.5px;
-  margin: 25px 0;
-  color: white;
-}
-
-.hero h1 em {
-  color: #d7bd88;
-  font-style: normal;
-}
-
-.hero p {
-  max-width: 570px;
-  font-size: 14px;
-  line-height: 2.1;
-  color: rgba(255,255,255,.85);
-}
-
-.hero-meta {
-  margin-top: 30px;
-}
-
-.hero-meta span {
-  font-size: 10px;
-  letter-spacing: .3px;
-}
-
-.hero-art {
-  opacity: .65;
-}
-
-.hero-scroll {
-  position: absolute;
-  bottom: 25px;
-  right: 35px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: rgba(255,255,255,.7);
-  font: 9px "Manrope", sans-serif;
-  letter-spacing: 2px;
-}
-
-.hero-scroll::before {
-  content: "";
-  width: 38px;
-  height: 1px;
-  background: var(--baraca-gold);
-}
-
-/* INTRODUCTION STRIP */
-.intro-band {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr;
-  margin: 28px 0 0;
-  background: rgba(13,37,43,.93);
-  border: 1px solid rgba(255,255,255,.15);
-  color: white;
-}
-
-.intro-item {
-  padding: 25px 28px;
-  border-right: 1px solid rgba(255,255,255,.13);
-}
-
-.intro-item:last-child {
-  border-right: 0;
-}
-
-.intro-item small {
-  display: block;
-  color: #c9ad78;
-  font: 700 9px "Manrope", sans-serif;
-  letter-spacing: 2px;
-  margin-bottom: 10px;
-}
-
-.intro-item strong {
-  display: block;
-  font-size: 14px;
-  font-weight: 700;
-  color: #fff;
-}
-
-.intro-item p {
-  font-size: 10px;
-  line-height: 1.8;
-  color: rgba(255,255,255,.65);
-  margin: 7px 0 0;
-}
-
-/* FORM AREA */
 .form-card {
-  margin-top: 45px;
-  padding: 48px;
-  border-radius: 3px;
-  background: rgba(255,255,255,.98);
-  border: 1px solid rgba(255,255,255,.8);
-  box-shadow: 0 30px 90px rgba(0,0,0,.2);
+  background: rgba(255,255,255,.96);
 }
 
-.form-head {
-  align-items: flex-end;
-  gap: 20px;
+.question legend {
+  color: #172f3a;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 2;
 }
 
-.form-head h2 {
-  font-size: 27px;
-  margin: 12px 0 7px;
-}
-
-.form-head p {
+.question legend small {
+  display: block;
+  color: #667780;
   font-size: 12px;
-}
-
-.form-head .eyebrow {
-  color: #a48651;
-  letter-spacing: 2px;
-  font-size: 9px;
+  font-weight: 400;
 }
 
 .period-question input {
@@ -267,206 +52,25 @@ body {
   max-width: 280px;
   padding: 13px;
   border: 1px solid #dce6e1;
-  border-radius: 3px;
+  border-radius: 5px;
   background: #fbfcfa;
   color: #18313d;
-  font-family: "Manrope", sans-serif;
-  font-size: 13px;
-}
-
-/* SECTION INTRO */
-.section-intro {
-  padding: 20px;
-  background: #f5f7f3;
-  border-left: 3px solid #b89b68;
-  margin-bottom: 25px;
-}
-
-.section-number {
-  border-radius: 3px;
-  background: #173d43;
-  color: #e6d0a7;
-}
-
-/* QUESTION DETAILS */
-.question {
-  border-top: 1px solid #e8ece7;
-}
-
-.question legend {
+  font-family: inherit;
   font-size: 14px;
-  line-height: 1.9;
 }
 
-.question legend b {
-  color: #a48651;
+.hidden {
+  display: none !important;
 }
 
-.rating-option label {
-  border-radius: 3px;
-}
-
-.check-option label,
-.choice-option label {
-  border-radius: 3px;
-}
-
-/* BUTTONS */
-.btn {
-  border-radius: 3px;
-  font-family: "Noto Sans Bengali", sans-serif;
-  padding: 14px 23px;
-}
-
-.btn-primary {
-  background: #173f42;
-  box-shadow: 0 8px 22px rgba(23,63,66,.2);
-}
-
-.btn-primary:hover {
-  background: #b18e58;
-}
-
-/* PRIVACY */
-.privacy-strip {
-  margin-top: 28px;
-  border-radius: 3px;
-  background: rgba(255,255,255,.96);
-  border-left: 3px solid #b89b68;
-}
-
-/* FOOTER */
-.footer {
-  margin-top: 20px;
-  padding: 25px 5px;
-  border-top: 1px solid rgba(255,255,255,.22);
-  color: rgba(255,255,255,.75);
-}
-
-.footer a {
-  color: #e3c48d;
-}
-
-/* RESPONSIVE */
-@media(max-width:900px) {
-  .main-nav {
-    gap: 14px;
-  }
-
-  .hero {
-    padding: 50px 35px;
-  }
-
-  .intro-band {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .intro-item:first-child {
-    grid-column: 1 / -1;
-  }
-}
-
-@media(max-width:760px) {
-  .topbar {
-    height: 72px;
-    padding: 0 15px;
-  }
-
+@media(max-width:600px) {
   .brand-logo {
     width: 43px;
     height: 43px;
   }
 
-  .brand strong {
-    font-size: 14px;
-  }
-
-  .main-nav {
-    gap: 0;
-  }
-
-  .main-nav a:not(.nav-cta) {
-    display: none;
-  }
-
-  .nav-cta {
-    padding: 9px 11px;
-    font-size: 9px !important;
-  }
-
-  .shell {
-    padding: 20px 13px;
-  }
-
-  .hero {
-    min-height: 460px;
-    padding: 35px 24px;
-    background-position: center;
-  }
-
-  .hero-copy {
-    max-width: 100%;
-  }
-
-  .hero h1 {
-    font-size: 40px;
-    letter-spacing: -1px;
-  }
-
-  .hero p {
-    font-size: 12px;
-  }
-
-  .hero-art {
-    display: none;
-  }
-
-  .hero-scroll {
-    right: 18px;
-    bottom: 15px;
-  }
-
-  .intro-band {
-    grid-template-columns: 1fr;
-  }
-
-  .intro-item,
-  .intro-item:first-child {
-    grid-column: auto;
-    border-right: 0;
-    border-bottom: 1px solid rgba(255,255,255,.13);
-    padding: 18px;
-  }
-
-  .intro-item:last-child {
-    border-bottom: 0;
-  }
-
   .form-card {
-    margin-top: 25px;
-    padding: 27px 18px;
-  }
-
-  .form-head h2 {
-    font-size: 21px;
-  }
-
-  .form-head {
-    align-items: flex-start;
-  }
-}
-
-@media(max-width:420px) {
-  .hero h1 {
-    font-size: 34px;
-  }
-
-  .hero {
-    min-height: 420px;
-  }
-
-  .form-card {
-    padding: 23px 15px;
+    padding: 25px 16px;
   }
 }
 </style>
@@ -475,12 +79,8 @@ body {
 <body class="client-body">
 
 <header class="topbar">
-  <a class="brand" href="#">
-    <img
-      class="brand-logo"
-      src="baraca-logo.png.jpeg"
-      alt="BARACA লোগো"
-    >
+  <a class="brand" href="#home">
+    <img class="brand-logo" src="baraca-logo.png.jpeg" alt="BARACA Logo">
     <span>
       <strong>BARACA</strong>
       <small>ক্লায়েন্ট সেবা ও মতামত</small>
@@ -496,12 +96,9 @@ body {
 
 <main class="shell">
 
-  <!-- HERO SECTION -->
   <section class="hero" id="home">
     <div class="hero-copy">
-      <span class="hero-label">
-        আপনার মতামত গুরুত্বপূর্ণ
-      </span>
+      <span class="hero-label">আপনার মতামত গুরুত্বপূর্ণ</span>
 
       <h1>
         সেবার মান<br>
@@ -523,23 +120,18 @@ body {
     <div class="hero-art" aria-hidden="true">
       <div class="orbit orbit-one"></div>
       <div class="orbit orbit-two"></div>
-
       <div class="art-core">
         <span>BARACA</span>
         <b>যত্ন।<br>সম্মান।<br>পুনর্বাসন।</b>
         <small>প্রতিটি মতামত গুরুত্বপূর্ণ</small>
       </div>
-
       <div class="art-dot dot-one"></div>
       <div class="art-dot dot-two"></div>
     </div>
 
-    <div class="hero-scroll">
-      আরও জানতে নিচে স্ক্রল করুন
-    </div>
+    <div class="hero-scroll">আরও জানতে নিচে স্ক্রল করুন</div>
   </section>
 
-  <!-- INTRODUCTION STRIP -->
   <section class="intro-band" id="about">
     <div class="intro-item">
       <small>০১ — আপনার অভিজ্ঞতা</small>
@@ -560,8 +152,8 @@ body {
     </div>
   </section>
 
-  <!-- FEEDBACK FORM -->
   <section class="form-card" id="feedback">
+
     <div class="form-head">
       <div>
         <span class="eyebrow">চিকিৎসা-পরবর্তী মতামত জরিপ</span>
@@ -663,7 +255,7 @@ body {
         <fieldset class="question">
           <legend>
             <b>4.</b>
-            চিকিৎসা শেষে আপনার মধ্যে কী কী ইতিবাচক পরিবর্তন লক্ষ্য করছেন (একাধিক হতে পারে)
+            চিকিৎসা শেষে আপনার মধ্যে কী কী ইতিবাচক পরিবর্তন লক্ষ্য করছেন?
             <small>প্রযোজ্য সবগুলো নির্বাচন করুন</small>
           </legend>
 
@@ -685,12 +277,7 @@ body {
             আপনার মতে, এই কেন্দ্রের কোন বিষয়টি জরুরিভিত্তিতে উন্নত করা প্রয়োজন?
             <small>সংক্ষেপে লিখুন</small>
           </legend>
-          <textarea
-            name="improvement"
-            rows="3"
-            maxlength="2000"
-            placeholder="আপনার পরামর্শ লিখুন..."
-          ></textarea>
+          <textarea name="improvement" rows="3" maxlength="2000" placeholder="আপনার পরামর্শ লিখুন..."></textarea>
         </fieldset>
 
         <fieldset class="question">
@@ -698,12 +285,7 @@ body {
             <b>6.</b>
             এই কেন্দ্রের কোন বিষয়টি আপনার কাছে সবচেয়ে ভালো লেগেছে?
           </legend>
-          <textarea
-            name="impressed"
-            rows="3"
-            maxlength="2000"
-            placeholder="আপনার ভালো লাগার বিষয়টি লিখুন..."
-          ></textarea>
+          <textarea name="impressed" rows="3" maxlength="2000" placeholder="আপনার ভালো লাগার বিষয়টি লিখুন..."></textarea>
         </fieldset>
 
         <fieldset class="question">
@@ -734,25 +316,13 @@ body {
             <b>8.</b>
             আপনার কি আর কোনো মতামত বা পরামর্শ আছে?
           </legend>
-          <textarea
-            name="additional_comments"
-            rows="4"
-            maxlength="3000"
-            placeholder="আপনার অন্য কোনো মতামত থাকলে এখানে লিখুন..."
-          ></textarea>
+          <textarea name="additional_comments" rows="4" maxlength="3000" placeholder="আপনার অন্য কোনো মতামত থাকলে এখানে লিখুন..."></textarea>
         </fieldset>
 
       </section>
 
-      <!-- FORM BUTTONS -->
       <div class="form-actions">
-
-        <button
-          type="button"
-          class="btn btn-quiet"
-          id="backBtn"
-          disabled
-        >
+        <button type="button" class="btn btn-quiet" id="backBtn" disabled>
           ← পেছনে
         </button>
 
@@ -760,22 +330,13 @@ body {
           আপনার উত্তর নিরাপদভাবে জমা দেওয়া হবে।
         </span>
 
-        <button
-          type="button"
-          class="btn btn-primary"
-          id="nextBtn"
-        >
+        <button type="button" class="btn btn-primary" id="nextBtn">
           পরবর্তী <span>→</span>
         </button>
 
-        <button
-          type="submit"
-          class="btn btn-primary hidden"
-          id="submitBtn"
-        >
+        <button type="submit" class="btn btn-primary hidden" id="submitBtn">
           মতামত জমা দিন <span>↗</span>
         </button>
-
       </div>
 
       <p id="formError" class="form-error" role="alert"></p>
@@ -783,10 +344,8 @@ body {
     </form>
   </section>
 
-  <!-- PRIVACY -->
   <section class="privacy-strip">
     <span class="privacy-icon">⌑</span>
-
     <div>
       <strong>আপনার গোপনীয়তা আমাদের কাছে গুরুত্বপূর্ণ।</strong>
       <p>
@@ -797,24 +356,19 @@ body {
     </div>
   </section>
 
-  <!-- FOOTER -->
   <footer class="footer">
     <span>
       © <span id="year"></span> BARACA ·
       Bangladesh Rehabilitation and Assistance Center for Addicts
     </span>
-
     <a href="admin.html">প্রশাসনিক প্রবেশ ↗</a>
   </footer>
 
 </main>
 
-<!-- SUCCESS SCREEN -->
 <div id="successScreen" class="success-screen hidden">
   <div class="success-card">
-
     <div class="success-icon">✓</div>
-
     <span class="eyebrow">মতামত গ্রহণ করা হয়েছে</span>
 
     <h1>
@@ -827,10 +381,7 @@ body {
       আপনার সৎ উত্তর BARACA-এর সেবার মান আরও উন্নত করতে সাহায্য করবে।
     </p>
 
-    <button
-      class="btn btn-primary"
-      onclick="location.reload()"
-    >
+    <button class="btn btn-primary" onclick="location.reload()">
       মূল পাতায় ফিরে যান
     </button>
 
@@ -838,7 +389,6 @@ body {
   </div>
 </div>
 
-<!-- SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
