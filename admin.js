@@ -287,7 +287,7 @@ async function loadRows() {
   '<tr><td colspan="5" class="empty-cell">মতামত লোড হচ্ছে…</td></tr>';
 
  const {data,error} = await client
-  .from("feedback_submissions")
+  
   .select("*")
   .order("created_at",{ascending:false});
 
@@ -814,7 +814,7 @@ function renderEditForm(r) {
 
   try {
    const {error} = await client
-    .from("feedback_submissions")
+    .from(activeTable)
     .update(payload)
     .eq("id",r.id);
 
@@ -860,7 +860,7 @@ async function deleteOne(id) {
  if (!confirm("এই মতামতটি স্থায়ীভাবে মুছে ফেলতে চান?")) return;
 
  const {error} = await client
-  .from("feedback_submissions")
+  .from(activeTable)
   .delete()
   .eq("id",id);
 
@@ -897,7 +897,7 @@ $("deleteAllBtn").addEventListener("click",async() => {
  }
 
  const {error} = await client
-  .from("feedback_submissions")
+  .from(activeTable)
   .delete()
   .gte("created_at","1970-01-01T00:00:00Z");
 
