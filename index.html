@@ -73,10 +73,52 @@ body {
     padding: 25px 16px;
   }
 }
+ .feedback-portals {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 15px;
+  flex-wrap: wrap;
+}
+
+.portal-btn {
+  display: inline-block;
+  padding: 13px 25px;
+  border: 1px solid #174b50;
+  border-radius: 6px;
+  color: #174b50;
+  background: #fff;
+  text-decoration: none;
+  font-family: "Manrope", sans-serif;
+  font-weight: 700;
+  transition: .25s ease;
+}
+
+.portal-btn:hover,
+.portal-btn.active {
+  background: #174b50;
+  color: #fff;
+}
+
+@media(max-width:600px) {
+  .portal-btn {
+    width: 100%;
+    text-align: center;
+  }
+}
 </style>
 </head>
 
-<body class="client-body">
+<div class="feedback-portals">
+  <a href="index.html" class="portal-btn active">
+    Client Feedback
+  </a>
+  <a href="guardian.html" class="portal-btn">
+    Guardian Feedback
+  </a>
+</div>
+  <body class="client-body">
 
 <header class="topbar">
   <a class="brand" href="#home">
