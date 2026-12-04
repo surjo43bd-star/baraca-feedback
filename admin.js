@@ -1,8 +1,7 @@
-
 /* =========================================
    BARACA ADMIN DASHBOARD
    CLIENT + GUARDIAN FEEDBACK
-   Complete Version
+   Complete Fixed Version
 ========================================= */
 
 const cfg = window.BARACA_CONFIG || {};
@@ -27,9 +26,11 @@ let allRows = [];
 let filteredRows = [];
 let editingId = null;
 
-// Active feedback dataset
 let activeType = "client";
 let activeTable = "feedback_submissions";
+
+// Prevent old requests from replacing current tab data
+let loadRequestId = 0;
 
 /* =========================================
    SERVICE NAMES
@@ -113,9 +114,9 @@ const changeTranslations = {
 };
 
 const recommendationLabels = {
-  "Yes": "হ্যাঁ",
-  "No": "না",
-  "Maybe": "হতে পারে"
+  Yes: "হ্যাঁ",
+  No: "না",
+  Maybe: "হতে পারে"
 };
 
 /* =========================================
@@ -199,6 +200,33 @@ function asObject(value) {
 }
 
 /* =========================================
+   RESET DASHBOARD DATA
+========================================= */
+
+function resetDashboardData() {
+  allRows = [];
+  filteredRows = [];
+
+  if ($("searchInput")) $("searchInput").value = "";
+  if ($("yearFilter")) $("yearFilter").value = "";
+  if ($("monthFilter")) $("monthFilter").value = "";
+
+  if ($("feedbackRows")) {
+    $("feedbackRows").innerHTML =
+      '<tr><td colspan="5" class="empty-cell">মতামত লোড হচ্ছে…</td></tr>';
+  }
+
+  if ($("totalCount")) $("totalCount").textContent = "০";
+  if ($("verySatisfied")) $("verySatisfied").textContent = "০";
+  if ($("recommendYes")) $("recommendYes").textContent = "০%";
+  if ($("latestDate")) $("latestDate").textContent = "—";
+  if ($("resultCount")) $("resultCount").textContent = "০টি মতামত";
+  if ($("tableSub")) $("tableSub").textContent = "০টি পরিচয়বিহীন মতামত";
+
+  renderAnalytics();
+}
+
+/* =========================================
    CLIENT / GUARDIAN TABS
 ========================================= */
 
@@ -224,19 +252,6 @@ function setFeedbackType(type) {
     );
   }
 
-  // Reset search and period filters
-  if ($("searchInput")) {
-    $("searchInput").value = "";
-  }
-
-  if ($("yearFilter")) {
-    $("yearFilter").value = "";
-  }
-
-  if ($("monthFilter")) {
-    $("monthFilter").value = "";
-  }
-
   const intro = document.querySelector(
     "#dashboard .dashboard-intro p"
   );
@@ -248,18 +263,25 @@ function setFeedbackType(type) {
         : "ক্লায়েন্টদের জমা দেওয়া পরিচয়বিহীন মতামত।";
   }
 
+  // Reset all previous tab data immediately
+  resetDashboardData();
+
   loadRows();
 }
 
 if ($("clientTab")) {
   $("clientTab").addEventListener("click", () => {
-    setFeedbackType("client");
+    if (activeType !== "client") {
+      setFeedbackType("client");
+    }
   });
 }
 
 if ($("guardianTab")) {
   $("guardianTab").addEventListener("click", () => {
-    setFeedbackType("guardian");
+    if (activeType !== "guardian") {
+      setFeedbackType("guardian");
+    }
   });
 }
 
@@ -350,6 +372,8 @@ if ($("logoutBtn")) {
 ========================================= */
 
 function updatePeriodFilters() {
+  if (!$("yearFilter")) return;
+
   const years = [
     ...new Set(
       allRows.map(r => {
@@ -376,8 +400,8 @@ function updatePeriodFilters() {
 }
 
 function applyPeriodFilter() {
-  const year = $("yearFilter").value;
-  const month = $("monthFilter").value;
+  const year = $("yearFilter") ? $("yearFilter").value : "";
+  const month = $("monthFilter") ? $("monthFilter").value : "";
 
   filteredRows = allRows.filter(r => {
     const date = String(
@@ -415,29 +439,42 @@ if ($("monthFilter")) {
 async function loadRows() {
   if (!$("feedbackRows")) return;
 
+  const requestId = ++loadRequestId;
+  const tableToLoad = activeTable;
+
+  allRows = [];
+  filteredRows = [];
+
   $("feedbackRows").innerHTML =
     '<tr><td colspan="5" class="empty-cell">মতামত লোড হচ্ছে…</td></tr>';
 
-  const tableToLoad = activeTable;
+  renderRows();
+  renderAnalytics();
 
   const { data, error } = await client
     .from(tableToLoad)
     .select("*")
     .order("created_at", { ascending: false });
 
-  // Prevent an older request from replacing the selected tab's data
-  if (tableToLoad !== activeTable) return;
+  // Ignore outdated requests
+  if (
+    requestId !== loadRequestId ||
+    tableToLoad !== activeTable
+  ) {
+    return;
+  }
 
   if (error) {
+    console.error("Load error:", error);
+
     allRows = [];
     filteredRows = [];
 
+    renderRows();
+    renderAnalytics();
+
     $("feedbackRows").innerHTML =
       '<tr><td colspan="5" class="empty-cell">মতামত লোড করা যায়নি।</td></tr>';
-
-    console.error("Load error:", error);
-
-    renderAnalytics();
 
     return;
   }
@@ -455,47 +492,59 @@ async function loadRows() {
 function renderRows() {
   if (!$("feedbackRows")) return;
 
-  const term = $("searchInput").value
-    .trim()
-    .toLowerCase();
+  const term = $("searchInput")
+    ? $("searchInput").value.trim().toLowerCase()
+    : "";
 
   const rows = filteredRows.filter(r =>
     JSON.stringify(r).toLowerCase().includes(term)
   );
 
-  $("resultCount").textContent =
-    bn(rows.length) + "টি মতামত";
+  if ($("resultCount")) {
+    $("resultCount").textContent =
+      bn(rows.length) + "টি মতামত";
+  }
 
-  $("totalCount").textContent =
-    bn(filteredRows.length);
+  if ($("totalCount")) {
+    $("totalCount").textContent =
+      bn(filteredRows.length);
+  }
 
-  $("verySatisfied").textContent = bn(
-    filteredRows.filter(
-      r => Number(r.overall_rating) === 5
-    ).length
-  );
+  if ($("verySatisfied")) {
+    $("verySatisfied").textContent = bn(
+      filteredRows.filter(
+        r => Number(r.overall_rating) === 5
+      ).length
+    );
+  }
 
-  $("recommendYes").textContent = filteredRows.length
-    ? bn(
-        Math.round(
-          filteredRows.filter(
-            r => r.recommendation === "Yes"
-          ).length / filteredRows.length * 100
-        )
-      ) + "%"
-    : "০%";
+  if ($("recommendYes")) {
+    $("recommendYes").textContent = filteredRows.length
+      ? bn(
+          Math.round(
+            filteredRows.filter(
+              r => r.recommendation === "Yes"
+            ).length / filteredRows.length * 100
+          )
+        ) + "%"
+      : "০%";
+  }
 
-  $("latestDate").textContent = filteredRows.length
-    ? new Date(
-        filteredRows[0].created_at
-      ).toLocaleDateString("bn-BD", {
-        month: "short",
-        day: "numeric"
-      })
-    : "—";
+  if ($("latestDate")) {
+    $("latestDate").textContent = filteredRows.length
+      ? new Date(
+          filteredRows[0].created_at
+        ).toLocaleDateString("bn-BD", {
+          month: "short",
+          day: "numeric"
+        })
+      : "—";
+  }
 
-  $("tableSub").textContent =
-    bn(filteredRows.length) + "টি পরিচয়বিহীন মতামত";
+  if ($("tableSub")) {
+    $("tableSub").textContent =
+      bn(filteredRows.length) + "টি পরিচয়বিহীন মতামত";
+  }
 
   $("feedbackRows").innerHTML = rows.length
     ? rows.map(r => `
@@ -1273,8 +1322,10 @@ function renderEditForm(r) {
       };
 
       try {
+        const tableAtSave = activeTable;
+
         const { error } = await client
-          .from(activeTable)
+          .from(tableAtSave)
           .update(payload)
           .eq("id", r.id);
 
@@ -1288,7 +1339,7 @@ function renderEditForm(r) {
           x => String(x.id) === String(r.id)
         );
 
-        if (updatedRow) {
+        if (updatedRow && tableAtSave === activeTable) {
           openDetail(r.id);
         } else {
           $("detailModal").classList.add("hidden");
@@ -1336,8 +1387,10 @@ async function deleteOne(id) {
     return;
   }
 
+  const tableToDelete = activeTable;
+
   const { error } = await client
-    .from(activeTable)
+    .from(tableToDelete)
     .delete()
     .eq("id", id);
 
@@ -1353,7 +1406,9 @@ async function deleteOne(id) {
 
   alert("মতামতটি মুছে ফেলা হয়েছে।");
 
-  await loadRows();
+  if (tableToDelete === activeTable) {
+    await loadRows();
+  }
 }
 
 /* =========================================
@@ -1368,6 +1423,8 @@ if ($("deleteAllBtn")) {
         alert("মুছে ফেলার মতো কোনো মতামত নেই।");
         return;
       }
+
+      const tableToDelete = activeTable;
 
       const ok = confirm(
         "সতর্কতা: বর্তমানে নির্বাচিত ফিডব্যাকের সব মতামত স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?"
@@ -1385,7 +1442,7 @@ if ($("deleteAllBtn")) {
       }
 
       const { error } = await client
-        .from(activeTable)
+        .from(tableToDelete)
         .delete()
         .gte("created_at", "1970-01-01T00:00:00Z");
 
@@ -1401,7 +1458,9 @@ if ($("deleteAllBtn")) {
 
       alert("নির্বাচিত ফিডব্যাকের সব মতামত মুছে ফেলা হয়েছে।");
 
-      await loadRows();
+      if (tableToDelete === activeTable) {
+        await loadRows();
+      }
     }
   );
 }
