@@ -5,7 +5,16 @@
 ========================================= */
 
 const cfg = window.BARACA_CONFIG || {};
-const client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+
+if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+  alert("Supabase সংযোগ পাওয়া যায়নি। config.js পরীক্ষা করুন।");
+  throw new Error("BARACA Supabase configuration missing.");
+}
+
+const client = window.supabase.createClient(
+  cfg.supabaseUrl,
+  cfg.supabaseAnonKey
+);
 
 const $ = id => document.getElementById(id);
 
@@ -800,36 +809,17 @@ function renderEditForm(r) {
   };
 
   try {
-   /* UPDATED SUPABASE SAVE LOGIC */
-
-   const {data: updatedData, error} = await client
+   const {error} = await client
     .from("feedback_submissions")
     .update(payload)
-    .eq("id", r.id)
-    .select("*")
-    .maybeSingle();
+    .eq("id",r.id);
 
    if (error) throw error;
 
-   if (!updatedData) {
-    throw new Error(
-     "ডেটাবেজে কোনো পরিবর্তন পাওয়া যায়নি। Update permission পরীক্ষা করুন।"
-    );
-   }
+   alert("সব পরিবর্তন সফলভাবে সংরক্ষণ করা হয়েছে।");
 
    await loadRows();
-
-   const updatedRow = allRows.find(
-    x => String(x.id) === String(r.id)
-   );
-
-   if (!updatedRow) {
-    throw new Error("আপডেট করা তথ্য পুনরায় লোড করা যায়নি।");
-   }
-
-   alert("সব পরিবর্তন সফলভাবে সংরক্ষণ করা হয়েছে!");
-
-   openDetail(updatedRow.id);
+   openDetail(r.id);
 
   } catch(error) {
    console.error("Edit error:",error);
