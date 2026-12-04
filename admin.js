@@ -22,6 +22,10 @@ let allRows = [];
 let filteredRows = [];
 let editingId = null;
 
+// Active feedback dataset
+let activeType = "client";
+let activeTable = "feedback_submissions";
+
 const serviceNames = [
  "Admission Procedure",
  "Medical Care",
