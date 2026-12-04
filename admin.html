@@ -207,6 +207,35 @@
   .modal-panel { padding:17px; }
   .table-heading { gap:14px; flex-direction:column; }
 }
+  
+.feedback-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.feedback-tab {
+  padding: 12px 22px;
+  border: 1px solid #d7e3df;
+  border-radius: 10px;
+  background: #fff;
+  color: #176b5b;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.feedback-tab.active {
+  background: #176b5b;
+  color: #fff;
+  border-color: #176b5b;
+}
+
+.feedback-tab:hover {
+  transform: translateY(-2px);
+}
+
 </style>
 </head>
 
@@ -278,6 +307,15 @@
       <p>ক্লায়েন্টদের জমা দেওয়া পরিচয়বিহীন চিকিৎসা-পরবর্তী মতামত।</p>
     </div>
     <button class="btn btn-outline" id="exportBtn">↓ Excel ডাউনলোড</button>
+  </div>
+
+  <div class="feedback-tabs">
+    <button type="button" class="feedback-tab active" id="clientTab">
+      Client Feedback
+    </button>
+    <button type="button" class="feedback-tab" id="guardianTab">
+      Guardian Feedback
+    </button>
   </div>
 
   <div class="stats-grid">
