@@ -960,3 +960,76 @@ $("exportBtn").addEventListener("click",() => {
 ========================================= */
 
 checkSession();
+
+/* =========================================
+   QUESTION 6 — MOST LIKED ANALYSIS
+========================================= */
+
+function ensureImpressedAnalysisCard() {
+  if (document.getElementById("impressedAnalysis")) return;
+
+  const anchor = document.getElementById("improvementAnalysis");
+  if (!anchor) return;
+
+  const card = document.createElement("div");
+  card.className = "analysis-card";
+
+  card.innerHTML = `
+    <h3>সবচেয়ে ভালো লেগেছে</h3>
+    <p class="analysis-subtitle">
+      ৬ নম্বর প্রশ্নের উত্তর বিশ্লেষণ
+    </p>
+    <div id="impressedAnalysis" class="analysis-list">
+      <p>বিশ্লেষণ লোড হচ্ছে...</p>
+    </div>
+  `;
+
+  const parentCard = anchor.closest(".analysis-card");
+
+  if (parentCard) {
+    parentCard.insertAdjacentElement("afterend", card);
+  } else {
+    anchor.insertAdjacentElement("afterend", card);
+  }
+}
+
+/* Add question 6 analysis to the existing analytics */
+const originalRenderAnalytics = renderAnalytics;
+
+renderAnalytics = function() {
+  originalRenderAnalytics();
+
+  ensureImpressedAnalysisCard();
+
+  const total = filteredRows.length;
+  const output = document.getElementById("impressedAnalysis");
+
+  if (!output) return;
+
+  if (!total) {
+    output.innerHTML = "<p>এখনো কোনো মতামত জমা হয়নি।</p>";
+    return;
+  }
+
+  const counts = {};
+
+  filteredRows.forEach(row => {
+    const answer = String(row.impressed || "").trim();
+
+    if (answer) {
+      counts[answer] = (counts[answer] || 0) + 1;
+    }
+  });
+
+  const entries = Object.entries(counts)
+    .sort((a, b) => b[1] - a[1]);
+
+  output.innerHTML = entries.length
+    ? entries.map(([answer, count]) => `
+        <div class="analysis-item">
+          ${esc(answer)}
+          <b>— ${bn(count)} জন (${bn(Math.round(count / total * 100))}%)</b>
+        </div>
+      `).join("")
+    : "<p>৬ নম্বর প্রশ্নের কোনো উত্তর পাওয়া যায়নি।</p>";
+};
