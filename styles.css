@@ -908,3 +908,152 @@ body.client-body {
   color: #8ee0c3 !important;
   border: 1px solid rgba(105, 210, 176, 0.25);
 }
+
+/* ==========================================
+   BARACA — INTRO SECTION & NAVIGATION FIX
+========================================== */
+
+/* Navigation links */
+.main-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 22px;
+}
+
+.main-nav a {
+  color: #e8f5f0 !important;
+  text-decoration: none !important;
+  font-family: "Noto Sans Bengali", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  transition: color .25s ease;
+}
+
+.main-nav a:hover {
+  color: #d9ad62 !important;
+}
+
+.main-nav .nav-cta {
+  color: #f1d59d !important;
+  border: 1px solid rgba(217,173,98,.65);
+  padding: 11px 18px;
+  border-radius: 4px;
+  background: rgba(217,173,98,.08);
+}
+
+/* Introduction section */
+.client-body .intro-band {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 28px 0 0;
+  padding: 24px;
+  background: rgba(5, 25, 33, .88);
+  border: 1px solid rgba(137, 211, 190, .28);
+  border-radius: 16px;
+  box-shadow: 0 18px 45px rgba(0,0,0,.22);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Individual introduction cards */
+.client-body .intro-item {
+  min-width: 0;
+  padding: 23px 19px;
+  background: rgba(255,255,255,.055);
+  border: 1px solid rgba(151,211,194,.18);
+  border-radius: 10px;
+  transition: transform .25s ease, background .25s ease;
+}
+
+.client-body .intro-item:hover {
+  transform: translateY(-4px);
+  background: rgba(255,255,255,.10);
+}
+
+.client-body .intro-item small {
+  display: block;
+  color: #d9ad62 !important;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  margin-bottom: 13px;
+}
+
+.client-body .intro-item strong {
+  display: block;
+  color: #f1fff9 !important;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.8;
+  margin-bottom: 9px;
+}
+
+.client-body .intro-item p {
+  color: #c2d9d1 !important;
+  font-size: 13px;
+  line-height: 1.9;
+  margin: 0;
+}
+
+/* Hero label and scroll text */
+.hero-label {
+  display: inline-block;
+  color: #e5c98f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  margin-bottom: 12px;
+}
+
+.hero-scroll {
+  color: #d8e9e5;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+/* Mobile responsive */
+@media (max-width: 760px) {
+  .main-nav {
+    gap: 8px;
+  }
+
+  .main-nav a {
+    font-size: 10px;
+  }
+
+  .main-nav .nav-cta {
+    padding: 8px 10px;
+  }
+
+  .client-body .intro-band {
+    grid-template-columns: 1fr;
+    padding: 14px;
+    gap: 11px;
+    margin-top: 20px;
+  }
+
+  .client-body .intro-item {
+    padding: 19px 16px;
+  }
+
+  .client-body .intro-item strong {
+    font-size: 15px;
+  }
+
+  .client-body .intro-item p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .main-nav {
+    gap: 6px;
+  }
+
+  .main-nav a {
+    font-size: 9px;
+  }
+}
