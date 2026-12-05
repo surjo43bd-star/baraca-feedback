@@ -1,7 +1,8 @@
+
 /* =========================================
    BARACA ADMIN DASHBOARD
    CLIENT + GUARDIAN FEEDBACK
-   Complete Fixed Version
+   COMPLETE VERSION
 ========================================= */
 
 const cfg = window.BARACA_CONFIG || {};
@@ -28,13 +29,7 @@ let editingId = null;
 
 let activeType = "client";
 let activeTable = "feedback_submissions";
-
-// Prevent old requests from replacing current tab data
 let loadRequestId = 0;
-
-/* =========================================
-   SERVICE NAMES
-========================================= */
 
 const serviceNames = [
   "Admission Procedure",
@@ -153,9 +148,7 @@ function dateFmt(value) {
 }
 
 function showError(id, message) {
-  if ($(id)) {
-    $(id).textContent = message;
-  }
+  if ($(id)) $(id).textContent = message;
 }
 
 function asArray(value) {
@@ -174,21 +167,14 @@ function asArray(value) {
 }
 
 function asObject(value) {
-  if (
-    value &&
-    typeof value === "object" &&
-    !Array.isArray(value)
-  ) {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
     return value;
   }
 
   if (typeof value === "string" && value.trim()) {
     try {
       const parsed = JSON.parse(value);
-
-      return parsed &&
-        typeof parsed === "object" &&
-        !Array.isArray(parsed)
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
         ? parsed
         : {};
     } catch {
@@ -200,7 +186,7 @@ function asObject(value) {
 }
 
 /* =========================================
-   RESET DASHBOARD DATA
+   RESET DASHBOARD
 ========================================= */
 
 function resetDashboardData() {
@@ -233,55 +219,39 @@ function resetDashboardData() {
 function setFeedbackType(type) {
   activeType = type === "guardian" ? "guardian" : "client";
 
-  activeTable =
-    activeType === "guardian"
-      ? "guardian_feedback_submissions"
-      : "feedback_submissions";
+  activeTable = activeType === "guardian"
+    ? "guardian_feedback_submissions"
+    : "feedback_submissions";
 
   if ($("clientTab")) {
-    $("clientTab").classList.toggle(
-      "active",
-      activeType === "client"
-    );
+    $("clientTab").classList.toggle("active", activeType === "client");
   }
 
   if ($("guardianTab")) {
-    $("guardianTab").classList.toggle(
-      "active",
-      activeType === "guardian"
-    );
+    $("guardianTab").classList.toggle("active", activeType === "guardian");
   }
 
-  const intro = document.querySelector(
-    "#dashboard .dashboard-intro p"
-  );
+  const intro = document.querySelector("#dashboard .dashboard-intro p");
 
   if (intro) {
-    intro.textContent =
-      activeType === "guardian"
-        ? "অভিভাবকদের জমা দেওয়া পরিচয়বিহীন মতামত।"
-        : "ক্লায়েন্টদের জমা দেওয়া পরিচয়বিহীন মতামত।";
+    intro.textContent = activeType === "guardian"
+      ? "অভিভাবকদের জমা দেওয়া পরিচয়বিহীন মতামত।"
+      : "ক্লায়েন্টদের জমা দেওয়া পরিচয়বিহীন মতামত।";
   }
 
-  // Reset all previous tab data immediately
   resetDashboardData();
-
   loadRows();
 }
 
 if ($("clientTab")) {
   $("clientTab").addEventListener("click", () => {
-    if (activeType !== "client") {
-      setFeedbackType("client");
-    }
+    if (activeType !== "client") setFeedbackType("client");
   });
 }
 
 if ($("guardianTab")) {
   $("guardianTab").addEventListener("click", () => {
-    if (activeType !== "guardian") {
-      setFeedbackType("guardian");
-    }
+    if (activeType !== "guardian") setFeedbackType("guardian");
   });
 }
 
@@ -290,13 +260,9 @@ if ($("guardianTab")) {
 ========================================= */
 
 async function checkSession() {
-  const {
-    data: { session }
-  } = await client.auth.getSession();
+  const { data: { session } } = await client.auth.getSession();
 
-  if (session) {
-    await enterDashboard(session.user);
-  }
+  if (session) await enterDashboard(session.user);
 }
 
 async function enterDashboard(user) {
@@ -335,7 +301,6 @@ if ($("loginForm")) {
     e.preventDefault();
 
     const btn = e.submitter;
-
     if (btn) btn.disabled = true;
 
     showError("loginError", "");
@@ -352,7 +317,6 @@ if ($("loginForm")) {
         "loginError",
         "লগইন করা যায়নি। ইমেইল ও পাসওয়ার্ড যাচাই করুন।"
       );
-
       return;
     }
 
@@ -376,13 +340,9 @@ function updatePeriodFilters() {
 
   const years = [
     ...new Set(
-      allRows.map(r => {
-        const date = String(
-          r.feedback_month || r.created_at || ""
-        );
-
-        return date.slice(0, 4);
-      }).filter(Boolean)
+      allRows.map(r =>
+        String(r.feedback_month || r.created_at || "").slice(0, 4)
+      ).filter(Boolean)
     )
   ].sort().reverse();
 
@@ -404,9 +364,7 @@ function applyPeriodFilter() {
   const month = $("monthFilter") ? $("monthFilter").value : "";
 
   filteredRows = allRows.filter(r => {
-    const date = String(
-      r.feedback_month || r.created_at || ""
-    );
+    const date = String(r.feedback_month || r.created_at || "");
 
     return (
       (!year || date.slice(0, 4) === year) &&
@@ -419,17 +377,11 @@ function applyPeriodFilter() {
 }
 
 if ($("yearFilter")) {
-  $("yearFilter").addEventListener(
-    "change",
-    applyPeriodFilter
-  );
+  $("yearFilter").addEventListener("change", applyPeriodFilter);
 }
 
 if ($("monthFilter")) {
-  $("monthFilter").addEventListener(
-    "change",
-    applyPeriodFilter
-  );
+  $("monthFilter").addEventListener("change", applyPeriodFilter);
 }
 
 /* =========================================
@@ -456,13 +408,7 @@ async function loadRows() {
     .select("*")
     .order("created_at", { ascending: false });
 
-  // Ignore outdated requests
-  if (
-    requestId !== loadRequestId ||
-    tableToLoad !== activeTable
-  ) {
-    return;
-  }
+  if (requestId !== loadRequestId || tableToLoad !== activeTable) return;
 
   if (error) {
     console.error("Load error:", error);
@@ -501,40 +447,31 @@ function renderRows() {
   );
 
   if ($("resultCount")) {
-    $("resultCount").textContent =
-      bn(rows.length) + "টি মতামত";
+    $("resultCount").textContent = bn(rows.length) + "টি মতামত";
   }
 
   if ($("totalCount")) {
-    $("totalCount").textContent =
-      bn(filteredRows.length);
+    $("totalCount").textContent = bn(filteredRows.length);
   }
 
   if ($("verySatisfied")) {
     $("verySatisfied").textContent = bn(
-      filteredRows.filter(
-        r => Number(r.overall_rating) === 5
-      ).length
+      filteredRows.filter(r => Number(r.overall_rating) === 5).length
     );
   }
 
   if ($("recommendYes")) {
     $("recommendYes").textContent = filteredRows.length
-      ? bn(
-          Math.round(
-            filteredRows.filter(
-              r => r.recommendation === "Yes"
-            ).length / filteredRows.length * 100
-          )
-        ) + "%"
+      ? bn(Math.round(
+          filteredRows.filter(r => r.recommendation === "Yes").length /
+          filteredRows.length * 100
+        )) + "%"
       : "০%";
   }
 
   if ($("latestDate")) {
     $("latestDate").textContent = filteredRows.length
-      ? new Date(
-          filteredRows[0].created_at
-        ).toLocaleDateString("bn-BD", {
+      ? new Date(filteredRows[0].created_at).toLocaleDateString("bn-BD", {
           month: "short",
           day: "numeric"
         })
@@ -550,55 +487,30 @@ function renderRows() {
     ? rows.map(r => `
       <tr>
         <td>${esc(dateFmt(r.created_at))}</td>
-
+        <td><span class="pill">${
+          esc(overallLabels[Number(r.overall_rating)] || "—")
+        }</span></td>
+        <td>${esc(recommendationLabels[r.recommendation] || "—")}</td>
+        <td>${esc(
+          asArray(r.positive_changes)
+            .slice(0, 2)
+            .map(x => changeTranslations[x] || x)
+            .join(", ") || "—"
+        )}</td>
         <td>
-          <span class="pill">
-            ${esc(
-              overallLabels[Number(r.overall_rating)] || "—"
-            )}
-          </span>
-        </td>
-
-        <td>
-          ${esc(
-            recommendationLabels[r.recommendation] || "—"
-          )}
-        </td>
-
-        <td>
-          ${esc(
-            asArray(r.positive_changes)
-              .slice(0, 2)
-              .map(x => changeTranslations[x] || x)
-              .join(", ") || "—"
-          )}
-        </td>
-
-        <td>
-          <button
-            class="view-btn"
-            data-id="${esc(r.id)}"
-          >বিস্তারিত</button>
-
-          <button
-            class="delete-row-btn btn-danger"
-            data-id="${esc(r.id)}"
-          >মুছুন</button>
+          <button class="view-btn" data-id="${esc(r.id)}">বিস্তারিত</button>
+          <button class="delete-row-btn btn-danger" data-id="${esc(r.id)}">মুছুন</button>
         </td>
       </tr>
     `).join("")
     : '<tr><td colspan="5" class="empty-cell">কোনো মতামত পাওয়া যায়নি।</td></tr>';
 
   document.querySelectorAll(".view-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      openDetail(btn.dataset.id);
-    });
+    btn.addEventListener("click", () => openDetail(btn.dataset.id));
   });
 
   document.querySelectorAll(".delete-row-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      deleteOne(btn.dataset.id);
-    });
+    btn.addEventListener("click", () => deleteOne(btn.dataset.id));
   });
 }
 
@@ -611,7 +523,7 @@ if ($("refreshBtn")) {
 }
 
 /* =========================================
-   QUESTION 2 ANALYSIS CARD
+   ANALYSIS CARDS
 ========================================= */
 
 function ensureHelpfulAnalysisCard() {
@@ -621,16 +533,11 @@ function ensureHelpfulAnalysisCard() {
   if (!anchor) return;
 
   const card = document.createElement("div");
-
   card.className = "analysis-card";
 
   card.innerHTML = `
     <h3>চিকিৎসাকালীন সবচেয়ে সহায়ক বিষয়সমূহ</h3>
-
-    <p class="analysis-subtitle">
-      ২ নম্বর প্রশ্নের উত্তর বিশ্লেষণ
-    </p>
-
+    <p class="analysis-subtitle">২ নম্বর প্রশ্নের উত্তর বিশ্লেষণ</p>
     <div id="helpfulAnalysis" class="analysis-list">
       <p>বিশ্লেষণ লোড হচ্ছে…</p>
     </div>
@@ -638,16 +545,9 @@ function ensureHelpfulAnalysisCard() {
 
   const parentCard = anchor.closest(".analysis-card");
 
-  if (parentCard) {
-    parentCard.insertAdjacentElement("afterend", card);
-  } else {
-    anchor.insertAdjacentElement("afterend", card);
-  }
+  if (parentCard) parentCard.insertAdjacentElement("afterend", card);
+  else anchor.insertAdjacentElement("afterend", card);
 }
-
-/* =========================================
-   QUESTION 6 ANALYSIS CARD
-========================================= */
 
 function ensureImpressedAnalysisCard() {
   if ($("impressedAnalysis")) return;
@@ -656,16 +556,11 @@ function ensureImpressedAnalysisCard() {
   if (!anchor) return;
 
   const card = document.createElement("div");
-
   card.className = "analysis-card";
 
   card.innerHTML = `
     <h3>সবচেয়ে ভালো লেগেছে</h3>
-
-    <p class="analysis-subtitle">
-      ৬ নম্বর প্রশ্নের উত্তর বিশ্লেষণ
-    </p>
-
+    <p class="analysis-subtitle">৬ নম্বর প্রশ্নের উত্তর বিশ্লেষণ</p>
     <div id="impressedAnalysis" class="analysis-list">
       <p>বিশ্লেষণ লোড হচ্ছে…</p>
     </div>
@@ -673,11 +568,8 @@ function ensureImpressedAnalysisCard() {
 
   const parentCard = anchor.closest(".analysis-card");
 
-  if (parentCard) {
-    parentCard.insertAdjacentElement("afterend", card);
-  } else {
-    anchor.insertAdjacentElement("afterend", card);
-  }
+  if (parentCard) parentCard.insertAdjacentElement("afterend", card);
+  else anchor.insertAdjacentElement("afterend", card);
 }
 
 /* =========================================
@@ -692,11 +584,7 @@ function renderAnalytics() {
 
   const put = (id, html) => {
     const element = $(id);
-
-    if (element) {
-      element.innerHTML =
-        html || "<p>এখনো কোনো তথ্য নেই।</p>";
-    }
+    if (element) element.innerHTML = html || "<p>এখনো কোনো তথ্য নেই।</p>";
   };
 
   if (!total) {
@@ -709,99 +597,62 @@ function renderAnalytics() {
       "improvementAnalysis",
       "impressedAnalysis",
       "commentAnalysis"
-    ].forEach(id => {
-      put(id, "<p>এই সময়সীমায় কোনো মতামত জমা হয়নি।</p>");
-    });
+    ].forEach(id => put(id, "<p>এই সময়সীমায় কোনো মতামত জমা হয়নি।</p>"));
 
     return;
   }
 
-  /* Overall rating */
-
   const ratingCounts = {};
 
   filteredRows.forEach(r => {
-    const label =
-      overallLabels[Number(r.overall_rating)] || "অন্যান্য";
-
-    ratingCounts[label] =
-      (ratingCounts[label] || 0) + 1;
+    const label = overallLabels[Number(r.overall_rating)] || "অন্যান্য";
+    ratingCounts[label] = (ratingCounts[label] || 0) + 1;
   });
 
-  put(
-    "ratingAnalysis",
-    Object.entries(ratingCounts).map(([k, v]) => `
-      <div class="analysis-item">
-        ${esc(k)}:
-        <b>${bn(v)}</b>
-        (${bn(Math.round(v / total * 100))}%)
-      </div>
-    `).join("")
-  );
-
-  /* Recommendation */
+  put("ratingAnalysis", Object.entries(ratingCounts).map(([k, v]) => `
+    <div class="analysis-item">
+      ${esc(k)}: <b>${bn(v)}</b> (${bn(Math.round(v / total * 100))}%)
+    </div>
+  `).join(""));
 
   const recommendCounts = {};
 
   filteredRows.forEach(r => {
-    const label =
-      recommendationLabels[r.recommendation] || "উত্তর নেই";
-
-    recommendCounts[label] =
-      (recommendCounts[label] || 0) + 1;
+    const label = recommendationLabels[r.recommendation] || "উত্তর নেই";
+    recommendCounts[label] = (recommendCounts[label] || 0) + 1;
   });
 
-  put(
-    "recommendAnalysis",
-    Object.entries(recommendCounts).map(([k, v]) => `
-      <div class="analysis-item">
-        ${esc(k)}:
-        <b>${bn(v)}</b>
-        (${bn(Math.round(v / total * 100))}%)
-      </div>
-    `).join("")
-  );
-
-  /* Service ratings */
+  put("recommendAnalysis", Object.entries(recommendCounts).map(([k, v]) => `
+    <div class="analysis-item">
+      ${esc(k)}: <b>${bn(v)}</b> (${bn(Math.round(v / total * 100))}%)
+    </div>
+  `).join(""));
 
   const serviceTotals = {};
   const serviceCounts = {};
 
   filteredRows.forEach(r => {
-    Object.entries(
-      asObject(r.service_ratings)
-    ).forEach(([key, value]) => {
+    Object.entries(asObject(r.service_ratings)).forEach(([key, value]) => {
       const n = Number(value);
 
       if (!Number.isNaN(n) && n > 0) {
-        serviceTotals[key] =
-          (serviceTotals[key] || 0) + n;
-
-        serviceCounts[key] =
-          (serviceCounts[key] || 0) + 1;
+        serviceTotals[key] = (serviceTotals[key] || 0) + n;
+        serviceCounts[key] = (serviceCounts[key] || 0) + 1;
       }
     });
   });
 
-  put(
-    "serviceAnalysis",
-    Object.keys(serviceTotals).map(key => {
-      const avg =
-        serviceTotals[key] / serviceCounts[key];
+  put("serviceAnalysis", Object.keys(serviceTotals).map(key => {
+    const avg = serviceTotals[key] / serviceCounts[key];
 
-      return `
-        <div class="analysis-item">
-          ${esc(serviceTranslations[key] || key)}:
-
-          <b>${bn(avg.toFixed(2))}/৫</b>
-
-          — ${bn(Math.round(avg / 5 * 100))}%
-        </div>
-      `;
-    }).join("")
-  );
-
-  /* Question 2: Helpful aspects */
+    return `
+      <div class="analysis-item">
+        ${esc(serviceTranslations[key] || key)}:
+        <b>${bn(avg.toFixed(2))}/৫</b>
+        — ${bn(Math.round(avg / 5 * 100))}%
+      </div>
+    `;
+  }).join(""));
 
   const helpfulCounts = {};
 
@@ -809,56 +660,35 @@ function renderAnalytics() {
     asArray(r.helpful_aspects).forEach(item => {
       const value = String(item || "").trim();
 
-      if (value) {
-        helpfulCounts[value] =
-          (helpfulCounts[value] || 0) + 1;
-      }
+      if (value) helpfulCounts[value] = (helpfulCounts[value] || 0) + 1;
     });
   });
 
-  put(
-    "helpfulAnalysis",
-    Object.entries(helpfulCounts)
-      .sort((a, b) => b[1] - a[1])
-      .map(([value, count]) => `
-        <div class="analysis-item">
-          ${esc(value)}:
-
-          <b>${bn(count)} জন</b>
-
-          (${bn(Math.round(count / total * 100))}%)
-        </div>
-      `).join("") ||
-      "<p>২ নম্বর প্রশ্নের কোনো উত্তর পাওয়া যায়নি।</p>"
-  );
-
-  /* Positive changes */
+  put("helpfulAnalysis", Object.entries(helpfulCounts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([value, count]) => `
+      <div class="analysis-item">
+        ${esc(value)}: <b>${bn(count)} জন</b>
+        (${bn(Math.round(count / total * 100))}%)
+      </div>
+    `).join("") || "<p>২ নম্বর প্রশ্নের কোনো উত্তর পাওয়া যায়নি।</p>");
 
   const changes = {};
 
   filteredRows.forEach(r => {
     asArray(r.positive_changes).forEach(item => {
-      changes[item] =
-        (changes[item] || 0) + 1;
+      changes[item] = (changes[item] || 0) + 1;
     });
   });
 
-  put(
-    "positiveAnalysis",
-    Object.entries(changes)
-      .sort((a, b) => b[1] - a[1])
-      .map(([k, v]) => `
-        <div class="analysis-item">
-          ${esc(changeTranslations[k] || k)}:
-
-          <b>${bn(v)}</b>
-
-          (${bn(Math.round(v / total * 100))}%)
-        </div>
-      `).join("")
-  );
-
-  /* Written answers */
+  put("positiveAnalysis", Object.entries(changes)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => `
+      <div class="analysis-item">
+        ${esc(changeTranslations[k] || k)}:
+        <b>${bn(v)}</b> (${bn(Math.round(v / total * 100))}%)
+      </div>
+    `).join(""));
 
   const renderTextAnalysis = values => {
     const counts = {};
@@ -866,10 +696,7 @@ function renderAnalytics() {
     values.forEach(value => {
       const answer = String(value || "").trim();
 
-      if (answer) {
-        counts[answer] =
-          (counts[answer] || 0) + 1;
-      }
+      if (answer) counts[answer] = (counts[answer] || 0) + 1;
     });
 
     return Object.entries(counts)
@@ -877,38 +704,24 @@ function renderAnalytics() {
       .map(([value, count]) => `
         <div class="analysis-item">
           ${esc(value)}
-
-          <b>
-            — ${bn(count)} বার
-            (${bn(Math.round(count / total * 100))}% জমাদানকারী)
-          </b>
+          <b>— ${bn(count)} বার (${bn(Math.round(count / total * 100))}% জমাদানকারী)</b>
         </div>
       `).join("");
   };
 
-  put(
-    "improvementAnalysis",
-    renderTextAnalysis(
-      filteredRows.map(r => r.improvement)
-    ) || "<p>কোনো উন্নতির পরামর্শ দেওয়া হয়নি।</p>"
+  put("improvementAnalysis",
+    renderTextAnalysis(filteredRows.map(r => r.improvement)) ||
+    "<p>কোনো উন্নতির পরামর্শ দেওয়া হয়নি।</p>"
   );
 
-  /* Question 6: Most liked */
-
-  put(
-    "impressedAnalysis",
-    renderTextAnalysis(
-      filteredRows.map(r => r.impressed)
-    ) || "<p>৬ নম্বর প্রশ্নের কোনো উত্তর পাওয়া যায়নি।</p>"
+  put("impressedAnalysis",
+    renderTextAnalysis(filteredRows.map(r => r.impressed)) ||
+    "<p>৬ নম্বর প্রশ্নের কোনো উত্তর পাওয়া যায়নি।</p>"
   );
 
-  /* Additional comments */
-
-  put(
-    "commentAnalysis",
-    renderTextAnalysis(
-      filteredRows.map(r => r.additional_comments)
-    ) || "<p>কোনো অতিরিক্ত মন্তব্য নেই।</p>"
+  put("commentAnalysis",
+    renderTextAnalysis(filteredRows.map(r => r.additional_comments)) ||
+    "<p>কোনো অতিরিক্ত মন্তব্য নেই।</p>"
   );
 }
 
@@ -917,16 +730,12 @@ function renderAnalytics() {
 ========================================= */
 
 function openDetail(id) {
-  const r = allRows.find(
-    x => String(x.id) === String(id)
-  );
-
+  const r = allRows.find(x => String(x.id) === String(id));
   if (!r) return;
 
   editingId = String(id);
 
-  $("detailDate").textContent =
-    dateFmt(r.created_at);
+  $("detailDate").textContent = dateFmt(r.created_at);
 
   const block = (title, body) => `
     <section class="detail-section">
@@ -937,27 +746,17 @@ function openDetail(id) {
 
   let html = `
     <div class="detail-actions">
-      <button
-        type="button"
-        class="edit-feedback-btn"
-        id="startEditBtn"
-      >
+      <button type="button" class="edit-feedback-btn" id="startEditBtn">
         ✎ সব উত্তর সম্পাদনা করুন
       </button>
     </div>
   `;
 
-  html += block(
-    "সামগ্রিক মূল্যায়ন",
-    `<p><strong>${
-      esc(overallLabels[Number(r.overall_rating)] || "—")
-    }</strong></p>`
-  );
+  html += block("সামগ্রিক মূল্যায়ন", `<p><strong>${
+    esc(overallLabels[Number(r.overall_rating)] || "—")
+  }</strong></p>`);
 
-  html += block(
-    "এন্ট্রির মাস ও সাল",
-    `<p>${esc(r.feedback_month || "—")}</p>`
-  );
+  html += block("এন্ট্রির মাস ও সাল", `<p>${esc(r.feedback_month || "—")}</p>`);
 
   html += block(
     "২ নম্বর প্রশ্ন: চিকিৎসাকালীন সবচেয়ে সহায়ক বিষয়সমূহ",
@@ -971,15 +770,10 @@ function openDetail(id) {
   html += block(
     "সেবার মান মূল্যায়ন",
     `<div class="detail-grid">${
-      Object.entries(
-        asObject(r.service_ratings)
-      ).map(([k, v]) => `
+      Object.entries(asObject(r.service_ratings)).map(([k, v]) => `
         <div class="detail-item">
           <span>${esc(serviceTranslations[k] || k)}</span>
-
-          <strong>
-            ${esc(ratingLabels[Number(v) - 1] || "—")}
-          </strong>
+          <strong>${esc(ratingLabels[Number(v) - 1] || "—")}</strong>
         </div>
       `).join("")
     }</div>`
@@ -987,59 +781,32 @@ function openDetail(id) {
 
   html += block(
     "ইতিবাচক পরিবর্তন",
-    `
-      <p>
-        ${esc(
-          asArray(r.positive_changes)
-            .map(x => changeTranslations[x] || x)
-            .join(", ") || "নির্বাচন করা হয়নি"
-        )}
-      </p>
-
-      <p>${esc(r.positive_other || "")}</p>
-    `
+    `<p>${esc(
+      asArray(r.positive_changes)
+        .map(x => changeTranslations[x] || x)
+        .join(", ") || "নির্বাচন করা হয়নি"
+    )}</p><p>${esc(r.positive_other || "")}</p>`
   );
 
   html += block(
     "পরামর্শ ও মন্তব্য",
     `
-      <p>
-        <b>জরুরি উন্নতির প্রয়োজন:</b>
-        ${esc(r.improvement || "উল্লেখ করা হয়নি")}
-      </p>
-
-      <p>
-        <b>সবচেয়ে ভালো লেগেছে:</b>
-        ${esc(r.impressed || "উল্লেখ করা হয়নি")}
-      </p>
-
-      <p>
-        <b>অতিরিক্ত মন্তব্য:</b>
-        ${esc(r.additional_comments || "উল্লেখ করা হয়নি")}
-      </p>
+      <p><b>জরুরি উন্নতির প্রয়োজন:</b> ${esc(r.improvement || "উল্লেখ করা হয়নি")}</p>
+      <p><b>সবচেয়ে ভালো লেগেছে:</b> ${esc(r.impressed || "উল্লেখ করা হয়নি")}</p>
+      <p><b>অতিরিক্ত মন্তব্য:</b> ${esc(r.additional_comments || "উল্লেখ করা হয়নি")}</p>
     `
   );
 
   html += block(
     "কেন্দ্রটি সুপারিশ",
-    `
-      <p>
-        <b>
-          ${esc(recommendationLabels[r.recommendation] || "—")}
-        </b>
-      </p>
-
-      <p>${esc(r.recommend_reason || "")}</p>
-    `
+    `<p><b>${esc(recommendationLabels[r.recommendation] || "—")}</b></p>
+     <p>${esc(r.recommend_reason || "")}</p>`
   );
 
   $("detailContent").innerHTML = html;
-
   $("detailModal").classList.remove("hidden");
 
-  $("startEditBtn").addEventListener("click", () => {
-    renderEditForm(r);
-  });
+  $("startEditBtn").addEventListener("click", () => renderEditForm(r));
 }
 
 /* =========================================
@@ -1053,53 +820,33 @@ function renderEditForm(r) {
 
   const ratingOptions = selected =>
     [1, 2, 3, 4, 5].map(n => `
-      <option
-        value="${n}"
-        ${Number(selected) === n ? "selected" : ""}
-      >
+      <option value="${n}" ${Number(selected) === n ? "selected" : ""}>
         ${n} — ${ratingLabels[n - 1]}
       </option>
     `).join("");
 
   const overallOptions = [1, 2, 3, 4, 5].map(n => `
-    <option
-      value="${n}"
-      ${Number(r.overall_rating) === n ? "selected" : ""}
-    >
+    <option value="${n}" ${Number(r.overall_rating) === n ? "selected" : ""}>
       ${n} — ${overallLabels[n]}
     </option>
   `).join("");
 
-  const monthValue =
-    String(r.feedback_month || "").slice(0, 7);
+  const monthValue = String(r.feedback_month || "").slice(0, 7);
 
   let html = `
     <div class="edit-form-wrap">
-
       <h3>ফিডব্যাক সম্পাদনা</h3>
-
-      <p>
-        প্রয়োজন অনুযায়ী উত্তরগুলো পরিবর্তন করে সংরক্ষণ করুন।
-      </p>
+      <p>প্রয়োজন অনুযায়ী উত্তরগুলো পরিবর্তন করে সংরক্ষণ করুন।</p>
 
       <form id="editFeedbackForm">
-
         <div class="edit-field">
           <label>১. সামগ্রিক মূল্যায়ন</label>
-
-          <select name="overall_rating" required>
-            ${overallOptions}
-          </select>
+          <select name="overall_rating" required>${overallOptions}</select>
         </div>
 
         <div class="edit-field">
           <label>এন্ট্রির মাস ও সাল</label>
-
-          <input
-            type="month"
-            name="feedback_month"
-            value="${esc(monthValue)}"
-          >
+          <input type="month" name="feedback_month" value="${esc(monthValue)}">
         </div>
 
         <h4>২. চিকিৎসাকালীন সবচেয়ে সহায়ক বিষয়সমূহ</h4>
@@ -1108,119 +855,69 @@ function renderEditForm(r) {
   for (let i = 0; i < 3; i++) {
     html += `
       <div class="edit-field">
-
         <label>সহায়ক বিষয় ${bn(i + 1)}</label>
-
-        <input
-          type="text"
-          name="helpful_${i + 1}"
-          value="${esc(helpful[i] || "")}"
-          placeholder="উত্তর লিখুন"
-        >
-
+        <input type="text" name="helpful_${i + 1}"
+          value="${esc(helpful[i] || "")}" placeholder="উত্তর লিখুন">
       </div>
     `;
   }
 
-  html += `
-        <h4>৩. সেবার মান মূল্যায়ন</h4>
-  `;
+  html += `<h4>৩. সেবার মান মূল্যায়ন</h4>`;
 
   serviceNames.forEach((name, index) => {
     html += `
       <div class="edit-field">
-
-        <label>
-          ${esc(serviceTranslations[name] || name)}
-        </label>
-
+        <label>${esc(serviceTranslations[name] || name)}</label>
         <select name="service_${index}" required>
           ${ratingOptions(services[name])}
         </select>
-
       </div>
     `;
   });
 
-  html += `
-        <h4>৪. ইতিবাচক পরিবর্তন</h4>
-  `;
+  html += `<h4>৪. ইতিবাচক পরিবর্তন</h4>`;
 
   changeLabels.forEach(name => {
     html += `
       <label class="edit-check">
-
-        <input
-          type="checkbox"
-          name="positive_changes"
-          value="${esc(name)}"
-          ${changes.includes(name) ? "checked" : ""}
-        >
-
-        <span>
-          ${esc(changeTranslations[name] || name)}
-        </span>
-
+        <input type="checkbox" name="positive_changes"
+          value="${esc(name)}" ${changes.includes(name) ? "checked" : ""}>
+        <span>${esc(changeTranslations[name] || name)}</span>
       </label>
     `;
   });
 
   html += `
         <div class="edit-field">
-
           <label>অন্যান্য ইতিবাচক পরিবর্তন</label>
-
           <textarea name="positive_other">${esc(r.positive_other || "")}</textarea>
-
         </div>
 
         <h4>৫. জরুরি উন্নতির পরামর্শ</h4>
-
         <div class="edit-field">
           <textarea name="improvement">${esc(r.improvement || "")}</textarea>
         </div>
 
         <h4>৬. সবচেয়ে ভালো লেগেছে</h4>
-
         <div class="edit-field">
           <textarea name="impressed">${esc(r.impressed || "")}</textarea>
         </div>
 
         <h4>৭. কেন্দ্রটি অন্যকে সুপারিশ করবেন?</h4>
-
         <div class="edit-field">
-
           <select name="recommendation" required>
-
-            <option
-              value="Yes"
-              ${r.recommendation === "Yes" ? "selected" : ""}
-            >হ্যাঁ</option>
-
-            <option
-              value="No"
-              ${r.recommendation === "No" ? "selected" : ""}
-            >না</option>
-
-            <option
-              value="Maybe"
-              ${r.recommendation === "Maybe" ? "selected" : ""}
-            >হতে পারে</option>
-
+            <option value="Yes" ${r.recommendation === "Yes" ? "selected" : ""}>হ্যাঁ</option>
+            <option value="No" ${r.recommendation === "No" ? "selected" : ""}>না</option>
+            <option value="Maybe" ${r.recommendation === "Maybe" ? "selected" : ""}>হতে পারে</option>
           </select>
-
         </div>
 
         <div class="edit-field">
-
           <label>সুপারিশের কারণ</label>
-
           <textarea name="recommend_reason">${esc(r.recommend_reason || "")}</textarea>
-
         </div>
 
         <h4>অতিরিক্ত মন্তব্য</h4>
-
         <div class="edit-field">
           <textarea name="additional_comments">${esc(r.additional_comments || "")}</textarea>
         </div>
@@ -1228,136 +925,89 @@ function renderEditForm(r) {
         <div id="editError" class="edit-error"></div>
 
         <div class="edit-actions">
-
-          <button type="submit" id="saveEditBtn">
-            পরিবর্তন সংরক্ষণ করুন
-          </button>
-
-          <button type="button" id="cancelEditBtn">
-            বাতিল
-          </button>
-
+          <button type="submit" id="saveEditBtn">পরিবর্তন সংরক্ষণ করুন</button>
+          <button type="button" id="cancelEditBtn">বাতিল</button>
         </div>
-
       </form>
     </div>
   `;
 
   $("detailContent").innerHTML = html;
 
-  $("cancelEditBtn").addEventListener("click", () => {
-    openDetail(r.id);
-  });
+  $("cancelEditBtn").addEventListener("click", () => openDetail(r.id));
 
-  $("editFeedbackForm").addEventListener(
-    "submit",
-    async e => {
-      e.preventDefault();
+  $("editFeedbackForm").addEventListener("submit", async e => {
+    e.preventDefault();
 
-      const form = e.currentTarget;
-      const btn = $("saveEditBtn");
+    const form = e.currentTarget;
+    const btn = $("saveEditBtn");
 
-      btn.disabled = true;
-      btn.textContent = "সংরক্ষণ হচ্ছে...";
+    btn.disabled = true;
+    btn.textContent = "সংরক্ষণ হচ্ছে...";
+    $("editError").textContent = "";
 
-      $("editError").textContent = "";
+    const formData = new FormData(form);
+    const updatedServices = {};
 
-      const formData = new FormData(form);
+    serviceNames.forEach((name, index) => {
+      updatedServices[name] = Number(formData.get("service_" + index));
+    });
 
-      const updatedServices = {};
+    const updatedHelpful = [
+      formData.get("helpful_1"),
+      formData.get("helpful_2"),
+      formData.get("helpful_3")
+    ].map(x => String(x || "").trim()).filter(Boolean);
 
-      serviceNames.forEach((name, index) => {
-        updatedServices[name] = Number(
-          formData.get("service_" + index)
-        );
-      });
+    const month = formData.get("feedback_month");
 
-      const updatedHelpful = [
-        formData.get("helpful_1"),
-        formData.get("helpful_2"),
-        formData.get("helpful_3")
-      ]
-        .map(x => String(x || "").trim())
-        .filter(Boolean);
+    const payload = {
+      overall_rating: Number(formData.get("overall_rating")),
+      helpful_aspects: updatedHelpful,
+      service_ratings: updatedServices,
+      positive_changes: formData.getAll("positive_changes"),
+      positive_other: String(formData.get("positive_other") || "").trim(),
+      improvement: String(formData.get("improvement") || "").trim(),
+      impressed: String(formData.get("impressed") || "").trim(),
+      recommendation: formData.get("recommendation"),
+      recommend_reason: String(formData.get("recommend_reason") || "").trim(),
+      additional_comments: String(formData.get("additional_comments") || "").trim(),
+      feedback_month: month ? month + "-01" : null
+    };
 
-      const updatedChanges =
-        formData.getAll("positive_changes");
+    try {
+      const tableAtSave = activeTable;
 
-      const month = formData.get("feedback_month");
+      const { error } = await client
+        .from(tableAtSave)
+        .update(payload)
+        .eq("id", r.id);
 
-      const payload = {
-        overall_rating: Number(
-          formData.get("overall_rating")
-        ),
+      if (error) throw error;
 
-        helpful_aspects: updatedHelpful,
+      alert("সব পরিবর্তন সফলভাবে সংরক্ষণ করা হয়েছে।");
 
-        service_ratings: updatedServices,
+      await loadRows();
 
-        positive_changes: updatedChanges,
+      const updatedRow = allRows.find(x => String(x.id) === String(r.id));
 
-        positive_other: String(
-          formData.get("positive_other") || ""
-        ).trim(),
-
-        improvement: String(
-          formData.get("improvement") || ""
-        ).trim(),
-
-        impressed: String(
-          formData.get("impressed") || ""
-        ).trim(),
-
-        recommendation: formData.get("recommendation"),
-
-        recommend_reason: String(
-          formData.get("recommend_reason") || ""
-        ).trim(),
-
-        additional_comments: String(
-          formData.get("additional_comments") || ""
-        ).trim(),
-
-        feedback_month: month ? month + "-01" : null
-      };
-
-      try {
-        const tableAtSave = activeTable;
-
-        const { error } = await client
-          .from(tableAtSave)
-          .update(payload)
-          .eq("id", r.id);
-
-        if (error) throw error;
-
-        alert("সব পরিবর্তন সফলভাবে সংরক্ষণ করা হয়েছে।");
-
-        await loadRows();
-
-        const updatedRow = allRows.find(
-          x => String(x.id) === String(r.id)
-        );
-
-        if (updatedRow && tableAtSave === activeTable) {
-          openDetail(r.id);
-        } else {
-          $("detailModal").classList.add("hidden");
-        }
-
-      } catch (error) {
-        console.error("Edit error:", error);
-
-        $("editError").textContent =
-          "পরিবর্তন সংরক্ষণ করা যায়নি। " +
-          (error.message ||
-            "Supabase সংযোগ বা অনুমতি পরীক্ষা করুন।");
-
-        btn.disabled = false;
-        btn.textContent = "পরিবর্তন সংরক্ষণ করুন";
+      if (updatedRow && tableAtSave === activeTable) {
+        openDetail(r.id);
+      } else {
+        $("detailModal").classList.add("hidden");
       }
+
+    } catch (error) {
+      console.error("Edit error:", error);
+
+      $("editError").textContent =
+        "পরিবর্তন সংরক্ষণ করা যায়নি। " +
+        (error.message || "Supabase সংযোগ বা অনুমতি পরীক্ষা করুন।");
+
+      btn.disabled = false;
+      btn.textContent = "পরিবর্তন সংরক্ষণ করুন";
     }
-  );
+  });
 }
 
 /* =========================================
@@ -1383,9 +1033,7 @@ if ($("modalBackdrop")) {
 ========================================= */
 
 async function deleteOne(id) {
-  if (!confirm("এই মতামতটি স্থায়ীভাবে মুছে ফেলতে চান?")) {
-    return;
-  }
+  if (!confirm("এই মতামতটি স্থায়ীভাবে মুছে ফেলতে চান?")) return;
 
   const tableToDelete = activeTable;
 
@@ -1398,7 +1046,8 @@ async function deleteOne(id) {
     console.error("Delete error:", error);
 
     alert(
-      "মুছে ফেলা যায়নি। Supabase DELETE permission যাচাই করুন।"
+      "মুছে ফেলা যায়নি। " +
+      (error.message || "Supabase DELETE permission যাচাই করুন।")
     );
 
     return;
@@ -1412,57 +1061,93 @@ async function deleteOne(id) {
 }
 
 /* =========================================
-   DELETE ALL FEEDBACK
+   DELETE ALL FEEDBACK - FIXED
 ========================================= */
 
 if ($("deleteAllBtn")) {
-  $("deleteAllBtn").addEventListener(
-    "click",
-    async () => {
-      if (!allRows.length) {
-        alert("মুছে ফেলার মতো কোনো মতামত নেই।");
-        return;
-      }
+  $("deleteAllBtn").addEventListener("click", async () => {
+    if (!allRows.length) {
+      alert("মুছে ফেলার মতো কোনো মতামত নেই।");
+      return;
+    }
 
-      const tableToDelete = activeTable;
+    const tableToDelete = activeTable;
+    const typeToDelete = activeType;
+    const countToDelete = allRows.length;
 
-      const ok = confirm(
-        "সতর্কতা: বর্তমানে নির্বাচিত ফিডব্যাকের সব মতামত স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?"
-      );
+    const ok = confirm(
+      "সতর্কতা: " + countToDelete +
+      "টি " + (typeToDelete === "guardian" ? "Guardian" : "Client") +
+      " মতামত স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?"
+    );
 
-      if (!ok) return;
+    if (!ok) return;
 
-      const second = prompt(
-        "নিশ্চিত করতে DELETE লিখুন:"
-      );
+    const second = prompt(
+      "নিশ্চিত করতে DELETE লিখুন:"
+    );
 
-      if (second !== "DELETE") {
-        alert("মুছে ফেলার কাজ বাতিল করা হয়েছে।");
-        return;
-      }
+    if (second !== "DELETE") {
+      alert("মুছে ফেলার কাজ বাতিল করা হয়েছে।");
+      return;
+    }
 
-      const { error } = await client
+    const button = $("deleteAllBtn");
+    const originalText = button.textContent;
+
+    button.disabled = true;
+    button.textContent = "সব মতামত মুছে ফেলা হচ্ছে...";
+
+    try {
+      // Delete all rows by their non-null primary key.
+      // This does not rely on created_at date values.
+      const { data, error } = await client
         .from(tableToDelete)
         .delete()
-        .gte("created_at", "1970-01-01T00:00:00Z");
+        .not("id", "is", null)
+        .select("id");
 
       if (error) {
-        console.error("Delete all error:", error);
+        console.error("Delete all error:", {
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code,
+          table: tableToDelete
+        });
 
         alert(
-          "ডেটা মুছে ফেলা যায়নি। Supabase DELETE permission যাচাই করুন।"
+          "সব মতামত মুছতে সমস্যা হয়েছে: " +
+          (error.message || "Supabase থেকে ত্রুটি পাওয়া গেছে।")
         );
 
         return;
       }
 
-      alert("নির্বাচিত ফিডব্যাকের সব মতামত মুছে ফেলা হয়েছে।");
+      const deletedCount = (data || []).length;
+
+      alert(
+        "মুছে ফেলার অনুরোধ সম্পন্ন হয়েছে।\n" +
+        "মুছে ফেলা রেকর্ড: " + bn(deletedCount)
+      );
 
       if (tableToDelete === activeTable) {
         await loadRows();
       }
+
+    } catch (error) {
+      console.error("Delete all unexpected error:", error);
+
+      alert(
+        "একটি অপ্রত্যাশিত সমস্যা হয়েছে: " +
+        (error.message || "অনুগ্রহ করে আবার চেষ্টা করুন।")
+      );
+
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
     }
-  );
+  });
 }
 
 /* =========================================
@@ -1477,88 +1162,50 @@ if ($("exportBtn")) {
     }
 
     if (!window.XLSX) {
-      alert(
-        "Excel export library লোড হয়নি। পেজটি Refresh করুন।"
-      );
-
+      alert("Excel export library লোড হয়নি। পেজটি Refresh করুন।");
       return;
     }
 
     const data = filteredRows.map(r => {
       const row = {
         "এন্ট্রির মাস ও সাল": r.feedback_month || "",
-
         "জমার সময়": dateFmt(r.created_at),
-
-        "সামগ্রিক মূল্যায়ন":
-          overallLabels[Number(r.overall_rating)] || "",
-
-        "উপকারী বিষয়সমূহ":
-          asArray(r.helpful_aspects).join(" | "),
-
-        "ইতিবাচক পরিবর্তন":
-          asArray(r.positive_changes)
-            .map(x => changeTranslations[x] || x)
-            .join(" | "),
-
-        "অন্যান্য ইতিবাচক পরিবর্তন":
-          r.positive_other || "",
-
-        "জরুরি উন্নতির পরামর্শ":
-          r.improvement || "",
-
-        "সবচেয়ে ভালো লেগেছে":
-          r.impressed || "",
-
-        "সুপারিশ":
-          recommendationLabels[r.recommendation] ||
-          r.recommendation ||
-          "",
-
-        "সুপারিশের কারণ":
-          r.recommend_reason || "",
-
-        "অতিরিক্ত মন্তব্য":
-          r.additional_comments || ""
+        "সামগ্রিক মূল্যায়ন": overallLabels[Number(r.overall_rating)] || "",
+        "উপকারী বিষয়সমূহ": asArray(r.helpful_aspects).join(" | "),
+        "ইতিবাচক পরিবর্তন": asArray(r.positive_changes)
+          .map(x => changeTranslations[x] || x).join(" | "),
+        "অন্যান্য ইতিবাচক পরিবর্তন": r.positive_other || "",
+        "জরুরি উন্নতির পরামর্শ": r.improvement || "",
+        "সবচেয়ে ভালো লেগেছে": r.impressed || "",
+        "সুপারিশ": recommendationLabels[r.recommendation] || r.recommendation || "",
+        "সুপারিশের কারণ": r.recommend_reason || "",
+        "অতিরিক্ত মন্তব্য": r.additional_comments || ""
       };
 
-      Object.entries(
-        asObject(r.service_ratings)
-      ).forEach(([key, value]) => {
-        row[
-          "সেবা: " +
-          (serviceTranslations[key] || key)
-        ] = ratingLabels[Number(value) - 1] || value;
+      Object.entries(asObject(r.service_ratings)).forEach(([key, value]) => {
+        row["সেবা: " + (serviceTranslations[key] || key)] =
+          ratingLabels[Number(value) - 1] || value;
       });
 
       return row;
     });
 
     const worksheet = XLSX.utils.json_to_sheet(data);
-
     const workbook = XLSX.utils.book_new();
 
-    const sheetName =
-      activeType === "guardian"
-        ? "Guardian Feedback"
-        : "Client Feedback";
+    const sheetName = activeType === "guardian"
+      ? "Guardian Feedback"
+      : "Client Feedback";
 
-    XLSX.utils.book_append_sheet(
-      workbook,
-      worksheet,
-      sheetName
-    );
+    XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
 
-    const filePrefix =
-      activeType === "guardian"
-        ? "BARACA-Guardian-Feedback-"
-        : "BARACA-Client-Feedback-";
+    const filePrefix = activeType === "guardian"
+      ? "BARACA-Guardian-Feedback-"
+      : "BARACA-Client-Feedback-";
 
     XLSX.writeFile(
       workbook,
-      filePrefix +
-      new Date().toISOString().slice(0, 10) +
-      ".xlsx"
+      filePrefix + new Date().toISOString().slice(0, 10) + ".xlsx"
     );
   });
 }
