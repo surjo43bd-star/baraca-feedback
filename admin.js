@@ -673,22 +673,80 @@ function renderAnalytics() {
       </div>
     `).join("") || "<p>২ নম্বর প্রশ্নের কোনো উত্তর পাওয়া যায়নি।</p>");
 
+  /* =====================================
+     QUESTION 4: POSITIVE CHANGES
+     SELECTED OPTIONS + OTHER TEXT
+     Works for Client and Guardian
+  ===================================== */
+
   const changes = {};
 
   filteredRows.forEach(r => {
     asArray(r.positive_changes).forEach(item => {
-      changes[item] = (changes[item] || 0) + 1;
+      const value = String(item || "").trim();
+
+      if (value) {
+        changes[value] = (changes[value] || 0) + 1;
+      }
     });
   });
 
-  put("positiveAnalysis", Object.entries(changes)
+  const selectedChangesHtml = Object.entries(changes)
     .sort((a, b) => b[1] - a[1])
     .map(([k, v]) => `
       <div class="analysis-item">
         ${esc(changeTranslations[k] || k)}:
         <b>${bn(v)}</b> (${bn(Math.round(v / total * 100))}%)
       </div>
-    `).join(""));
+    `).join("");
+
+  // Collect free-text answers from positive_other.
+  // The same field is used by both feedback tables.
+  const otherChangeCounts = {};
+
+  filteredRows.forEach(r => {
+    const answer = String(r.positive_other || "").trim();
+
+    if (answer) {
+      otherChangeCounts[answer] =
+        (otherChangeCounts[answer] || 0) + 1;
+    }
+  });
+
+  const otherChangesHtml = Object.entries(otherChangeCounts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([answer, count]) => `
+      <div class="analysis-item">
+        <strong>অন্যান্য:</strong> ${esc(answer)}
+        <b>— ${bn(count)} বার (${bn(Math.round(count / total * 100))}% জমাদানকারী)</b>
+      </div>
+    `).join("");
+
+  let positiveAnalysisHtml = "";
+
+  if (selectedChangesHtml) {
+    positiveAnalysisHtml += `
+      <div class="analysis-subtitle">নির্বাচিত পরিবর্তনসমূহ</div>
+      ${selectedChangesHtml}
+    `;
+  }
+
+  if (otherChangesHtml) {
+    positiveAnalysisHtml += `
+      <div class="analysis-subtitle">অন্যান্য ইতিবাচক পরিবর্তন</div>
+      ${otherChangesHtml}
+    `;
+  }
+
+  put(
+    "positiveAnalysis",
+    positiveAnalysisHtml ||
+    "<p>৪ নম্বর প্রশ্নের কোনো উত্তর পাওয়া যায়নি।</p>"
+  );
+
+  /* =====================================
+     TEXT ANSWER ANALYSIS
+  ===================================== */
 
   const renderTextAnalysis = values => {
     const counts = {};
@@ -1061,7 +1119,7 @@ async function deleteOne(id) {
 }
 
 /* =========================================
-   DELETE ALL FEEDBACK - FIXED
+   DELETE ALL FEEDBACK
 ========================================= */
 
 if ($("deleteAllBtn")) {
@@ -1099,8 +1157,6 @@ if ($("deleteAllBtn")) {
     button.textContent = "সব মতামত মুছে ফেলা হচ্ছে...";
 
     try {
-      // Delete all rows by their non-null primary key.
-      // This does not rely on created_at date values.
       const { data, error } = await client
         .from(tableToDelete)
         .delete()
